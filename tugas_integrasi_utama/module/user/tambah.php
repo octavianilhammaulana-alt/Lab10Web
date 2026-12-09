@@ -20,7 +20,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 '_',
                 basename($_FILES["file_gambar"]["name"])
             );
-            $destination = dirname(__DIR__, 2) . "/gambar/" . $filename;
+            $gambarDir = dirname(__DIR__, 2) . "/gambar";
+            if (!is_dir($gambarDir)) {
+                mkdir($gambarDir, 0755, true);
+            }
+            $destination = $gambarDir . "/" . $filename;
             if (
                 move_uploaded_file($_FILES["file_gambar"]["tmp_name"], $destination)
             ) $gambar = "gambar/" . $filename;
@@ -28,7 +32,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         try {
             $db = new Database();
             if ($db->insertBarang($nama, $kategori, $harga_jual, $harga_beli, $stok, $gambar)) {
-                header("Location: /lab10_php_oop/tugas_integrasi/user/list");
+                header("Location: " . app_url("user/list"));
                 exit;
             }
             $pesan = "Data gagal disimpan.";
@@ -38,7 +42,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
     }
 }
-$form = new Form("/lab10_php_oop/tugas_integrasi/user/add", "Simpan Barang");
+$form = new Form(app_url("user/add"), "Simpan Barang");
 $form->addField("nama", "Nama Barang", "text", [], true, $_POST["nama"] ?? "");
 $form->addField(
     "kategori",

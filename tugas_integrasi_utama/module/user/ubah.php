@@ -30,13 +30,17 @@ if (!$data) {
                     '_',
                     basename($_FILES["file_gambar"]["name"])
                 );
-                $destination = dirname(__DIR__, 2) . "/gambar/" . $filename;
+                $gambarDir = dirname(__DIR__, 2) . "/gambar";
+                if (!is_dir($gambarDir)) {
+                    mkdir($gambarDir, 0755, true);
+                }
+                $destination = $gambarDir . "/" . $filename;
                 if (
                     move_uploaded_file($_FILES["file_gambar"]["tmp_name"], $destination)
                 ) $gambar = "gambar/" . $filename;
             }
             if ($db->updateBarang($id, $nama, $kategori, $harga_jual, $harga_beli, $stok, $gambar)) {
-                header("Location: /lab10_php_oop/tugas_integrasi/user/list");
+                header("Location: " . app_url("user/list"));
                 exit;
             }
             $pesan = "Data gagal diperbarui.";
@@ -48,7 +52,7 @@ if (!$data) {
         $data["stok"] = $stok;
     }
     $form = new Form(
-        "/lab10_php_oop/tugas_integrasi/user/edit?id=" . urlencode($id),
+        app_url("user/edit") . "?id=" . urlencode($id),
         "Simpan Perubahan"
     );
     $form->addField("nama", "Nama Barang", "text", [], true, $data["nama"]);
@@ -72,7 +76,7 @@ if (!$data) {
             <p>
                 Gambar saat ini:
                 <img
-                    src="/lab10_php_oop/<?= htmlspecialchars($data["gambar"], ENT_QUOTES, "UTF-8") ?>"
+                    src="<?= htmlspecialchars(app_url($data["gambar"]), ENT_QUOTES, "UTF-8") ?>"
                     alt="Gambar barang"
                 >
             </p>

@@ -1,15 +1,36 @@
 <?php
-$user = Auth::user();
+$id = $_POST["id"] ?? $_GET["id"] ?? null;
+$pesan = "";
+
+if ($_SERVER["REQUEST_METHOD"] === "POST" && is_numeric($id)) {
+    try {
+        $db = new Database();
+        $barang = $db->getBarang((int) $id);
+
+        if ($barang) {
+            if (!empty($barang["gambar"])) {
+                $gambarPath = __DIR__ . "/../../" . str_replace("/", DIRECTORY_SEPARATOR, $barang["gambar"]);
+                if (is_file($gambarPath)) {
+                    unlink($gambarPath);
+                }
+            }
+
+            $db->deleteBarang((int) $id);
+            header("Location: " . app_url("user/list"));
+            exit;
+        }
+
+        $pesan = "Data barang tidak ditemukan.";
+    } catch (Throwable $e) {
+        error_log($e->getMessage());
+        $pesan = "Data barang gagal dihapus.";
+    }
+} else {
+    $pesan = "Permintaan hapus tidak valid.";
+}
 ?>
 <section class="main">
-    <h2>Dashboard</h2>
-    <p>
-        Selamat datang,
-        <?= htmlspecialchars($user["nama"], ENT_QUOTES, "UTF-8") ?>.
-    </p>
-    <p>Email: <?= htmlspecialchars($user["email"], ENT_QUOTES, "UTF-8") ?></p>
-    <p>Role: <?= htmlspecialchars($user["role"], ENT_QUOTES, "UTF-8") ?></p>
-    <a href="/Lab10Web/auth/logout">Logout</a>
-    <p>Aplikasi pengelolaan data barang dari project praktikum sebelumnya yang diintegrasikan dengan class library dan routing Praktikum 10.</p>
-    <p><a href="/lab10_php_oop/tugas_integrasi/user/list">Lihat Data Barang</a></p>
+    <h2>Hapus Barang</h2>
+    <p><?= htmlspecialchars($pesan, ENT_QUOTES, "UTF-8") ?></p>
+    <p><a href="<?= htmlspecialchars(app_url("user/list"), ENT_QUOTES, "UTF-8") ?>">Kembali ke daftar barang</a></p>
 </section>

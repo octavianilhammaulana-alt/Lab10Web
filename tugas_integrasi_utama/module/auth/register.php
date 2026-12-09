@@ -25,7 +25,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             }
         } catch (Throwable $e) {
             error_log($e->getMessage());
-            $pesan = "Terjadi kesalahan pada proses registrasi." . $e->getMessage();
+            $pesan = "Terjadi kesalahan database saat registrasi. Silakan coba lagi atau hubungi administrator.";
         }
     }
 }
@@ -43,4 +43,4 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <input type="password" name="konfirmasi" minlength="8" required>
     <button type="submit">Daftar</button>
 </form>
-<p><a href="/Lab10Web/auth/login">Sudah punya akun? Login</a></p>
+<p><a href="<?= htmlspecialchars(app_url("auth/login"), ENT_QUOTES, "UTF-8") ?>">Sudah punya akun? Login</a></p>

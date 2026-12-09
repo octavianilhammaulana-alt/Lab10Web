@@ -63,7 +63,7 @@ Lab10Web/
 └── screenshot/
 ```
 
-<img src="screenshot/hasil1.png">  
+<img src="screenshot/screenshot1.png">  
 
 ## Perubahan pada Base Project
 
@@ -99,38 +99,39 @@ URL berbentuk `http://localhost/Lab10Web/<modul>/<halaman>`.
 ### 1. Registrasi Pengguna
 Form registrasi (`auth/register`) menerima nama, email, password, dan konfirmasi password. Validasi dilakukan di server: nama dan email valid wajib diisi, password minimal 8 karakter, konfirmasi harus sama, dan email tidak boleh sudah terdaftar. Jika valid, password di-hash dengan `password_hash($password, PASSWORD_DEFAULT)` lalu disimpan dengan role `user`.
 
+<img src="screenshot/hasil1.png">  
 <img src="screenshot/hasil2.png">  
-<img src="screenshot/hasil3.png">  
 
 ### 2. Hash Password di Database
 Pada tabel `users` di MariaDB, kolom `password_hash` berisi hash berawalan `$2y$10$`, bukan password asli. Kolom `role` berisi `user` untuk akun biasa dan `admin` untuk akun admin.
 
-<img src="screenshot/hasil4.png">  
+<img src="screenshot/hasil3.png">  
 
 ### 3. Login
 Login (`auth/login`) mencari akun berdasarkan email dengan `findUserByEmail()`, lalu memeriksa password dengan `password_verify()`. Jika cocok, `session_regenerate_id(true)` dipanggil, data `id`, `nama`, `email`, dan `role` disimpan ke `$_SESSION["user"]` (tanpa password atau hash), lalu pengguna diarahkan ke dashboard. Jika gagal, tampil pesan umum "Email atau password tidak sesuai." agar tidak membocorkan apakah email terdaftar.
 
-<img src="screenshot/hasil5.png">  
+<img src="screenshot/hasil4.png">  
 
 ### 4. Dashboard Terproteksi
 Dashboard menampilkan nama, email, dan role pengguna dari session, dengan seluruh nilai di-*escape* memakai `htmlspecialchars()`. Menu pada sidebar berubah menjadi Dashboard, Daftar Artikel, Tambah Artikel, dan Logout.
 
-<img src="screenshot/hasil6.png">  
+<img src="screenshot/hasil5.png">  
 
 ### 5. Logout
 Logout mengosongkan `$_SESSION`, menghapus cookie session, memanggil `session_destroy()`, lalu mengarahkan pengguna ke halaman login.
 
-<img src="screenshot/hasil7.png">  
+<img src="screenshot/hasil6.png">  
 
 ### 6. Akses Dashboard Tanpa Login
 Setelah logout, alamat `dashboard/index` dibuka langsung lewat address bar. Karena route ini ada di `$protectedRoutes`, `Auth::requireLogin()` mengalihkan pengguna ke halaman login.
 
+<img src="screenshot/hasil7.png">  
 <img src="screenshot/hasil8.png">  
-<img src="screenshot/hasil9.png">  
 
 ### 7. Pengujian Role
 Halaman `admin/kelola` dibuka oleh akun dengan role `user` dan ditolak dengan status **403** ("403 - Anda tidak memiliki hak akses."). Setelah login memakai akun dengan role `admin`, halaman yang sama dapat dibuka dan menampilkan "Halaman Admin".
 
+<img src="screenshot/hasil9.png">
 <img src="screenshot/hasil10.png">  
 <img src="screenshot/hasil11.png">  
 <img src="screenshot/hasil12.png">  
@@ -141,18 +142,19 @@ Halaman `admin/kelola` dibuka oleh akun dengan role `user` dan ditolak dengan st
 
 | No | Skenario | Hasil yang diharapkan | Bukti |
 |----|----------|-----------------------|-------|
-| 1 | Akses `/auth/register` | Form registrasi tampil | `hasil2` |
+| 1 | Akses `/auth/register` | Form registrasi tampil | `hasil1` |
 | 2 | Registrasi data kosong atau email tidak valid | Validasi server menolak data | Kode `register.php` |
 | 3 | Password kurang dari 8 karakter | Registrasi ditolak | Kode `register.php` |
 | 4 | Email sudah digunakan | Pesan "Email sudah terdaftar." | Kode `register.php` |
-| 5 | Registrasi valid | Data tersimpan dan password berupa hash | `hasil3`, `hasil4` |
+| 5 | Registrasi valid | Data tersimpan dan password berupa hash | `hasil2`, `hasil3` |
 | 6 | Login dengan password salah | Ditolak dengan pesan umum | Kode `login.php` |
-| 7 | Login benar | Session dibuat dan dashboard terbuka | `hasil5`, `hasil6` |
-| 8 | Akses dashboard tanpa login | Dialihkan ke halaman login | `hasil8`, `hasil9` |
+| 7 | Login benar | Session dibuat dan dashboard terbuka | `hasil4`, `hasil5` |
+| 8 | Akses dashboard tanpa login | Dialihkan ke halaman login | `hasil7`, `hasil8` |
 | 9 | Refresh dashboard | Status login tetap aktif (session) | Kode `Auth.php` |
-| 10 | Logout lalu akses dashboard | Session berakhir dan akses ditolak | `hasil7` sampai `hasil9` |
+| 10 | Logout lalu akses dashboard | Session berakhir dan akses ditolak | `hasil6` sampai `hasil8` |
 | 11 | Akses route tak terdaftar | Router menampilkan 404 | Kode `index.php` |
-| 12 | Role `user` membuka route admin | Server menolak dengan 403 | `hasil10`, `hasil11` |
+| 12 | Role `user` membuka route admin | Server menolak dengan 403 | `hasil9` sampai `hasil11
+` |
 | 12.2 | Role `admin` membuka route admin | Halaman admin tampil | `hasil12` sampai `hasil14` |
 
 ## Kendala dan Solusi

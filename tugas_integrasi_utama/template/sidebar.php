@@ -1,11 +1,14 @@
 <nav>
     <?php if (Auth::check()): ?>
-        <a href="/Lab10Web/dashboard/index">Dashboard</a>
-        <a href="/Lab10Web/artikel/index">Daftar Artikel</a>
-        <a href="/Lab10Web/artikel/tambah">Tambah Artikel</a>
-        <a href="/Lab10Web/auth/logout">Logout</a>
+        <a href="<?= htmlspecialchars(app_url("dashboard/index"), ENT_QUOTES, "UTF-8") ?>">Dashboard</a>
+        <a href="<?= htmlspecialchars(app_url("user/list"), ENT_QUOTES, "UTF-8") ?>">Daftar Barang</a>
+        <a href="<?= htmlspecialchars(app_url("user/add"), ENT_QUOTES, "UTF-8") ?>">Tambah Barang</a>
+        <?php if (($_SESSION["user"]["role"] ?? "") === "admin"): ?>
+            <a href="<?= htmlspecialchars(app_url("admin/kelola"), ENT_QUOTES, "UTF-8") ?>">Kelola Admin</a>
+        <?php endif; ?>
+        <a href="<?= htmlspecialchars(app_url("auth/logout"), ENT_QUOTES, "UTF-8") ?>">Logout</a>
     <?php else: ?>
-        <a href="/Lab10Web/auth/login">Login</a>
-        <a href="/Lab10Web/auth/register">Registrasi</a>
+        <a href="<?= htmlspecialchars(app_url("auth/login"), ENT_QUOTES, "UTF-8") ?>">Login</a>
+        <a href="<?= htmlspecialchars(app_url("auth/register"), ENT_QUOTES, "UTF-8") ?>">Registrasi</a>
     <?php endif; ?>
 </nav>

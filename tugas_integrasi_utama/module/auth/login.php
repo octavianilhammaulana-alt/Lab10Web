@@ -16,7 +16,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 "email" => $user["email"],
                 "role" => $user["role"]
             ];
-            header("Location: /Lab10Web/dashboard/index");
+            header("Location: " . app_url("dashboard/index"));
             exit;
         } else {
             $pesan = "Email atau password tidak sesuai.";
@@ -36,4 +36,4 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <input type="password" name="password" required>
     <button type="submit">Login</button>
 </form>
-<p><a href="/Lab10Web/auth/register">Belum punya akun? Registrasi</a></p>
+<p><a href="<?= htmlspecialchars(app_url("auth/register"), ENT_QUOTES, "UTF-8") ?>">Belum punya akun? Registrasi</a></p>

@@ -14,7 +14,7 @@ class Auth
     public static function requireLogin()
     {
         if (!self::check()) {
-            header("Location: /Lab10Web/auth/login");
+            header("Location: " . app_url("auth/login"));
             exit;
         }
     }

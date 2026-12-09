@@ -17,9 +17,12 @@ class Form
         if (!in_array($type, $allowed, true)) $type = "text";
 
         $this->fields[] = [
-            "name" => $name, "label" => $label,
-            "type" => $type, "options" => $options,
-            "required" => $required, "value" => $value
+            "name" => $name,
+            "label" => $label,
+            "type" => $type,
+            "options" => $options,
+            "required" => $required,
+            "value" => $value
         ];
     }
 

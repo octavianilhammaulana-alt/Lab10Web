@@ -1,228 +1,200 @@
-# Praktikum 10: PHP OOP dan Framework Modular - Lab10Web
+# Praktikum 11: Autentikasi dan Manajemen Sesi PHP - Lab10Web
 
-Nama : Octavian Ilham maulana
-NIM : 312510275  
+Nama : Octavian ILham Maulana
+NIM : 312510275
 Kelas : I251A  
 
-## Latihan 1: Class dan Object
+Tabel `users` dari Praktikum 10 diperluas dengan kolom `password_hash` dan `role`:
 
-Dibuat class `Mahasiswa` dengan property `nim`, `nama`, dan `programStudi` (semuanya `private`). Constructor mengisi ketiga property, method `tampilkanData()` menampilkan data, dan `ubahProgramStudi()` mengubah program studi. Dibuat tiga object (Andi, Budi, Citra), lalu program studi object pertama diubah. Hasilnya hanya data Andi yang berubah, sedangkan Budi dan Citra tetap. Ini membuktikan bahwa setiap object bersifat independen.
+```sql
+ALTER TABLE users
+    ADD COLUMN password_hash VARCHAR(255) NOT NULL,
+    ADD COLUMN role VARCHAR(20) NOT NULL DEFAULT 'user';
+```
 
-<img src="screenshot/code1.png">  
-<img src="screenshot/hasil1.png">  
+Struktur akhir tabel:
 
-## Latihan 2: Pengembangan Form
+| Kolom | Tipe | Keterangan |
+|-------|------|------------|
+| `id` | INT, auto increment | Primary key |
+| `nama` | VARCHAR(100) | Nama pengguna |
+| `email` | VARCHAR(120) | Unik (UNIQUE) |
+| `password_hash` | VARCHAR(255) | Hasil `password_hash()`, bukan password asli |
+| `role` | VARCHAR(20) | `user` (default) atau `admin` |
 
-Class `Form` dikembangkan dari modul. Method `addField($name, $label, $type, $options, $required, $value)` kini mendukung tipe `text`, `textarea`, `select`, `radio`, `checkbox`, `password`, `date`, dan `file`. Pengembangan yang dilakukan:
-- field **tanggal lahir** dengan input `type="date"`;
-- atribut **required** pada definisi field;
-- **nilai default** (misalnya select agama default Islam) dan nilai isian yang dipertahankan lewat parameter `$value`;
-- semua output di-*escape* dengan `htmlspecialchars()` lewat method private `e()`;
-- halaman penerima `hasil.php` yang menampilkan kembali data POST, termasuk checkbox yang mengirim banyak nilai (digabung dengan `implode()`).
+Role `admin` tidak tersedia di form registrasi. Akun admin diatur lewat phpMyAdmin:
 
-Pengujian memakai data Raihan, tanggal lahir 10 November 2026, laki-laki, agama Islam, hobi Membaca dan Coding, serta alamat Perumahan Sukaraya. Semua nilai, termasuk dua hobi sekaligus, tampil di halaman hasil.
+```sql
+UPDATE users SET role = 'admin' WHERE email = 'admin@gmail.com';
+```
 
-<img src="screenshot/code2.png">  
-<img src="screenshot/code2lanjutan.png">  
-<img src="screenshot/code2lanjutan1.png">  
-<img src="screenshot/code2lanjutan2.png">  
-<img src="screenshot/code2lanjutan3.png">
-<img src="screenshot/code2lanjutan4.png">  
-<img src="screenshot/hasil2.png">  
-<img src="screenshot/hasil2lanjutan.png">  
+## Akun Uji
 
-## Latihan 3: Class Database
+Password asli tidak dicantumkan. Di database, password hanya tersimpan sebagai hash.
 
-Dibuat database `latihan_oop` dengan tabel `users` (`id`, `nama`, `email` unik). Konfigurasi koneksi disimpan di `config.php`, sedangkan class `Database` (MySQLi) berisi method:
+| Email | Role | Kegunaan |
+|-------|------|----------|
+| `octaaa2006@gmail.com` | user | Menguji registrasi, login, dashboard, dan akses ditolak (403) |
+| `admin@gmail.com` | admin | Menguji akses halaman admin |
 
-| Method | Fungsi |
-|--------|--------|
-| `__construct()` | Membuka koneksi memakai `config.php`, melempar `RuntimeException` jika gagal |
-| `getAllUsers()` | Membaca seluruh data user |
-| `insertUser($nama, $email)` | Menambah user dengan *prepared statement* |
-| `deleteUser($id)` | Menghapus user dengan *prepared statement* |
-| `close()` | Menutup koneksi |
-
-Halaman `index.php` memuat class, memvalidasi input (nama wajib, email valid), lalu menampilkan pesan berhasil atau gagal beserta tabel user. Pengujian: user Raihan ditambahkan ("Data berhasil disimpan"), lalu dihapus lewat tombol Hapus ("Data berhasil dihapus"), sedangkan user Dika tetap ada.
-
-**Mengapa input tidak boleh langsung digabungkan ke string SQL?** Karena nilai input bisa berisi potongan perintah SQL yang mengubah maksud query (*SQL injection*). Pada *prepared statement*, perintah SQL dan nilainya dikirim terpisah (`?` dan `bind_param`), sehingga nilai selalu diproses sebagai data.
-
-<img src="screenshot/code3.png">  
-<img src="screenshot/code3lanjutan.png">  
-<img src="screenshot/code3lanjutan1.png">  
-<img src="screenshot/code3lanjutan2.png">  
-<img src="screenshot/code3lanjutan3.png">  
-<img src="screenshot/hasil3.png">  
-<img src="screenshot/hasil3lanjutan.png">  
-<img src="screenshot/hasil3lanjutan1.png">  
-<img src="screenshot/hasil3lanjutan2.png">  
-
-## Tugas Integrasi Utama
-
-Aplikasi CRUD data barang dari praktikum sebelumnya diintegrasikan dengan class library dan struktur modular.
+## Struktur Direktori
 
 ```
-Tugas_Integrasi/
-├── .htaccess              # URL rewrite ke index.php
-├── config.php             # konfigurasi koneksi database
-├── index.php              # front controller + router (whitelist)
+Lab10Web/
+├── .htaccess                 # URL rewrite ke index.php
+├── config.php                # konfigurasi koneksi database
+├── index.php                 # front controller, router, dan proteksi route [DIUBAH]
 ├── class/
-│   ├── Database.php       # akses database (prepared statement)
-│   └── Form.php           # pembuat form dinamis
+│   ├── Database.php          # + findUserByEmail() dan register_user() [DIUBAH]
+│   ├── Form.php
+│   └── Auth.php              # [BARU]
 ├── module/
-│   ├── dashboard.php
-│   └── user/              # index, tambah, ubah, hapus
-├── template/              # header, sidebar, footer
+│   ├── artikel/              # CRUD dari Praktikum 10
+│   ├── auth/                 # [BARU] register.php, login.php, logout.php
+│   ├── dashboard/            # [BARU] index.php
+│   └── admin/                # [BARU] kelola.php (khusus role admin)
+├── template/
+│   ├── header.php
+│   ├── sidebar.php           # menu berdasarkan status login [DIUBAH]
+│   └── footer.php
 ├── helpers/functions.php
 ├── assets/css/style.css
-└── gambar/                # hasil upload gambar
+├── gambar/
+└── screenshot/
 ```
 
-Tahapan yang dikerjakan:
-1. Project CRUD sebelumnya disalin, lalu dibuat direktori `class`, `module`, dan `template`.
-2. `Form.php` dan `Database.php` ditempatkan di `class/`. Class `Database` memiliki method `getAllBarang()`, `getBarang()`, `insertBarang()`, `updateBarang()`, dan `deleteBarang()`, semuanya dengan *prepared statement*.
-3. Konfigurasi koneksi dipindah ke `config.php`.
-4. Form tambah dan ubah barang dibangun memakai class `Form`, termasuk upload gambar dan nilai isian yang tetap tampil saat validasi gagal.
-5. Halaman CRUD dikelompokkan di `module/user/`, sedangkan header, sidebar, dan footer dipakai bersama lewat `template/`.
-6. `index.php` menjadi front controller yang membaca `PATH_INFO`, memeriksa rute pada whitelist, lalu memuat template dan modul. Rute yang tidak terdaftar menghasilkan status 404.
-7. `.htaccess` menambahkan aturan rewrite agar URL tidak perlu menuliskan `index.php`.
-8. Penghapusan dilakukan lewat form POST dengan konfirmasi.
+<img src="screenshot/hasil1.png">  
 
-Daftar rute (dengan awalan `/lab10_php_oop/tugas_integrasi/`):
+## Perubahan pada Base Project
 
-| Rute | File | Fungsi |
-|------|------|--------|
-| `dashboard` | `module/dashboard.php` | Halaman awal |
-| `user/list` | `module/user/index.php` | Menampilkan data barang |
-| `user/add` | `module/user/tambah.php` | Menambah barang |
-| `user/edit?id=` | `module/user/ubah.php` | Mengubah barang |
-| `user/delete` | `module/user/hapus.php` | Menghapus barang (POST) |
+| File | Perubahan |
+|------|-----------|
+| `class/Database.php` | Menambah `findUserByEmail($email)` untuk mencari akun, dan `register_user($nama, $email, $passwordhash)` untuk menyimpan akun baru dengan role `user`. Keduanya memakai *prepared statement*. |
+| `class/Auth.php` | Class baru berisi `check()`, `user()`, `requireLogin()`, dan `requireRole($role)`. |
+| `index.php` | `session_start()` dipanggil paling awal, `Auth.php` dimuat, route autentikasi didaftarkan ke whitelist, dan route terlindungi diperiksa lewat `$protectedRoutes` sebelum template ditampilkan. |
+| `module/auth/` | Modul registrasi, login, dan logout. |
+| `module/dashboard/` | Dashboard yang menampilkan nama, email, dan role dari session. |
+| `module/admin/kelola.php` | Halaman admin yang dilindungi `Auth::requireRole("admin")`. |
+| `template/sidebar.php` | Menampilkan menu Login dan Registrasi bila belum login, serta Dashboard, artikel, dan Logout bila sudah login. |
+
+## Daftar Route
+
+URL berbentuk `http://localhost/Lab10Web/<modul>/<halaman>`.
+
+| Route | File | Proteksi |
+|-------|------|----------|
+| `auth/register` | `module/auth/register.php` | Publik |
+| `auth/login` | `module/auth/login.php` | Publik |
+| `auth/logout` | `module/auth/logout.php` | Publik (menghapus session) |
+| `dashboard/index` | `module/dashboard/index.php` | Wajib login |
+| `admin/kelola` | `module/admin/kelola.php` | Wajib login dan role `admin` (selain itu 403) |
+| `artikel/index` | `module/artikel/index.php` | Publik |
+| `artikel/add` | `module/artikel/tambah.php` | Publik |
+| `artikel/edit` | `module/artikel/ubah.php` | Publik |
+| `artikel/delete` | `module/artikel/hapus.php` | Publik |
 | selain di atas | pesan 404 | Modul atau halaman tidak ditemukan |
 
-Hasil pengujian CRUD:
+## Langkah Praktikum dan Hasil
 
-| Operasi | Hasil |
-|---------|-------|
-| Dashboard | Halaman awal tampil dengan template bersama |
-| Read | Daftar barang tampil di tabel |
-| Create | Barang **Kulkas Sharp** ditambahkan dan muncul di daftar |
-| Update | Barang **TV Sharp** diubah namanya menjadi **TV CooCaa** |
-| Delete | Muncul konfirmasi "Yakin ingin menghapus data ini?", lalu **PC Asus** hilang dari daftar |
+### 1. Registrasi Pengguna
+Form registrasi (`auth/register`) menerima nama, email, password, dan konfirmasi password. Validasi dilakukan di server: nama dan email valid wajib diisi, password minimal 8 karakter, konfirmasi harus sama, dan email tidak boleh sudah terdaftar. Jika valid, password di-hash dengan `password_hash($password, PASSWORD_DEFAULT)` lalu disimpan dengan role `user`.
 
-<img src="screenshot/code4.png">  
-<img src="screenshot/code4lanjutan.png">  
-<img src="screenshot/code4lanjutan1.png">  
-<img src="screenshot/code4lanjutan2.png">  
-<img src="screenshot/code4lanjutan3.png">  
-<img src="screenshot/code4lanjutan4.png">  
-<img src="screenshot/code4lanjutan5.png">  
-<img src="screenshot/code4lanjutan6.png">  
-<img src="screenshot/code4lanjutan7.png">  
-<img src="screenshot/code4lanjutan8.png">  
-<img src="screenshot/code4lanjutan9.png">  
-<img src="screenshot/code4lanjutan10.png">  
-<img src="screenshot/code4lanjutan11.png">  
-<img src="screenshot/code4lanjutan12.png">  
-<img src="screenshot/code4lanjutan13.png">  
-<img src="screenshot/code4lanjutan14.png">  
+<img src="screenshot/hasil2.png">  
+<img src="screenshot/hasil3.png">  
+
+### 2. Hash Password di Database
+Pada tabel `users` di MariaDB, kolom `password_hash` berisi hash berawalan `$2y$10$`, bukan password asli. Kolom `role` berisi `user` untuk akun biasa dan `admin` untuk akun admin.
+
 <img src="screenshot/hasil4.png">  
-<img src="screenshot/hasil4lanjutan.png">  
-<img src="screenshot/hasil4lanjutan1.png">  
-<img src="screenshot/hasil4lanjutan2.png">  
-<img src="screenshot/hasil4lanjutan3.png">  
-<img src="screenshot/hasil4lanjutan4.png">  
 
-## Latihan Pengayaan
+### 3. Login
+Login (`auth/login`) mencari akun berdasarkan email dengan `findUserByEmail()`, lalu memeriksa password dengan `password_verify()`. Jika cocok, `session_regenerate_id(true)` dipanggil, data `id`, `nama`, `email`, dan `role` disimpan ke `$_SESSION["user"]` (tanpa password atau hash), lalu pengguna diarahkan ke dashboard. Jika gagal, tampil pesan umum "Email atau password tidak sesuai." agar tidak membocorkan apakah email terdaftar.
 
-### A. Pengembangan Class (Class Produk)
-Dibuat class `Produk` dengan property `kode`, `nama`, `harga`, dan `stok` yang semuanya `private`, sehingga perubahan hanya bisa dilakukan lewat method `ubahHarga()` dan `tambahStok()`. Pengujian: produk BRG001 (Keyboard, Rp 150.000, stok 10) diubah menjadi harga Rp 175.000 dan stok 15 setelah ditambah 5.
-
-<img src="screenshot/code5.png">  
 <img src="screenshot/hasil5.png">  
 
-### B. Form Dinamis (Form Artikel)
-Form artikel dibuat dengan class `Form` berisi judul, kategori, status (Draft atau Terbit), tag, dan isi. Validasi server-side memastikan judul, kategori, dan isi wajib diisi. Jika kosong, muncul pesan kesalahan, dan data yang sudah diketik tetap tampil karena nilainya diteruskan kembali ke form. Jika valid, muncul pesan "Data artikel valid dan siap diproses."
+### 4. Dashboard Terproteksi
+Dashboard menampilkan nama, email, dan role pengguna dari session, dengan seluruh nilai di-*escape* memakai `htmlspecialchars()`. Menu pada sidebar berubah menjadi Dashboard, Daftar Artikel, Tambah Artikel, dan Logout.
 
-<img src="screenshot/code6.png">  
-<img src="screenshot/code6lanjutan.png">  
-<img src="screenshot/code6lanjutan1.png">  
-<img src="screenshot/code6lanjutan2.png">  
-<img src="screenshot/code6lanjutan3.png">  
-<img src="screenshot/hasil6.png"> 
-<img src="screenshot/hasil6lanjutan.png"> 
+<img src="screenshot/hasil6.png">  
 
-### C. Database (Class DatabaseArtikel)
-Dibuat class `DatabaseArtikel` dengan method `getAllArtikel()`, `insertArtikel()`, `updateArtikel()`, dan `deleteArtikel()`. Operasi yang menerima input memakai *prepared statement*. Pada pengujian, artikel "Pemrograman Web" disimpan ("Artikel berhasil disimpan") dan muncul di daftar artikel.
+### 5. Logout
+Logout mengosongkan `$_SESSION`, menghapus cookie session, memanggil `session_destroy()`, lalu mengarahkan pengguna ke halaman login.
 
-<img src="screenshot/code7.png">  
-<img src="screenshot/code7lanjutan.png">  
-<img src="screenshot/code7lanjutan1.png">  
 <img src="screenshot/hasil7.png">  
-<img src="screenshot/hasil7lanjutan.png">  
 
-### D. Routing dan Template (Modul Kategori)
-Dibuat modul `kategori` dengan halaman `index`, `tambah`, dan `ubah` yang diakses lewat `PATH_INFO` dan `.htaccess`. Rute didaftarkan pada whitelist (`kategori/index`, `kategori/tambah`, `kategori/ubah`), dan rute yang tidak terdaftar menghasilkan 404. Menu Daftar Kategori dan Tambah Kategori ditampilkan sebagai navigasi di bagian atas halaman.
+### 6. Akses Dashboard Tanpa Login
+Setelah logout, alamat `dashboard/index` dibuka langsung lewat address bar. Karena route ini ada di `$protectedRoutes`, `Auth::requireLogin()` mengalihkan pengguna ke halaman login.
 
-<img src="screenshot/code8.png">  
-<img src="screenshot/code8lanjutan.png">  
-<img src="screenshot/code8lanjutan1.png">  
-<img src="screenshot/code8lanjutan2.png">  
 <img src="screenshot/hasil8.png">  
-<img src="screenshot/">  
+<img src="screenshot/hasil9.png">  
+
+### 7. Pengujian Role
+Halaman `admin/kelola` dibuka oleh akun dengan role `user` dan ditolak dengan status **403** ("403 - Anda tidak memiliki hak akses."). Setelah login memakai akun dengan role `admin`, halaman yang sama dapat dibuka dan menampilkan "Halaman Admin".
+
+<img src="screenshot/hasil10.png">  
+<img src="screenshot/hasil11.png">  
+<img src="screenshot/hasil12.png">  
+<img src="screenshot/hasil13.png">  
+<img src="screenshot/hasil14.png">  
+
+## Pengujian dan Skenario Praktikum
+
+| No | Skenario | Hasil yang diharapkan | Bukti |
+|----|----------|-----------------------|-------|
+| 1 | Akses `/auth/register` | Form registrasi tampil | `hasil2` |
+| 2 | Registrasi data kosong atau email tidak valid | Validasi server menolak data | Kode `register.php` |
+| 3 | Password kurang dari 8 karakter | Registrasi ditolak | Kode `register.php` |
+| 4 | Email sudah digunakan | Pesan "Email sudah terdaftar." | Kode `register.php` |
+| 5 | Registrasi valid | Data tersimpan dan password berupa hash | `hasil3`, `hasil4` |
+| 6 | Login dengan password salah | Ditolak dengan pesan umum | Kode `login.php` |
+| 7 | Login benar | Session dibuat dan dashboard terbuka | `hasil5`, `hasil6` |
+| 8 | Akses dashboard tanpa login | Dialihkan ke halaman login | `hasil8`, `hasil9` |
+| 9 | Refresh dashboard | Status login tetap aktif (session) | Kode `Auth.php` |
+| 10 | Logout lalu akses dashboard | Session berakhir dan akses ditolak | `hasil7` sampai `hasil9` |
+| 11 | Akses route tak terdaftar | Router menampilkan 404 | Kode `index.php` |
+| 12 | Role `user` membuka route admin | Server menolak dengan 403 | `hasil10`, `hasil11` |
+| 12.2 | Role `admin` membuka route admin | Halaman admin tampil | `hasil12` sampai `hasil14` |
+
+## Kendala dan Solusi
+
+1. **Error "Headers already sent" pada redirect login dan logout.** `session_start()` dan `header("Location: ...")` tidak boleh dipanggil setelah ada output. Solusinya, `session_start()` diletakkan di baris pertama `index.php` sebelum template menghasilkan output, ditambah `ob_start()`, dan tiap redirect diakhiri `exit`.
+2. **Risiko pengguna memilih role admin lewat registrasi publik.** Jika role diambil dari form, siapa pun dapat mengirim `role=admin`. Solusinya, role tidak pernah dibaca dari input, tetapi di-*hardcode* `user` pada method `register_user()`. Akun admin diatur manual lewat phpMyAdmin dengan `UPDATE users SET role = 'admin' ...`.
+3. **URL dan redirect tidak cocok dengan nama folder project.** Route auth dapat menghasilkan 404 atau redirect salah jika `RewriteBase`, URL pada `Auth.php`, dan tautan template tidak sama dengan nama folder di `htdocs`. Solusinya, semuanya disesuaikan dengan nama folder (`Lab10Web`) dan `mod_rewrite` dipastikan aktif.
 
 ## Pertanyaan Pemahaman
 
-1. **Jelaskan perbedaan class dan object dengan contoh.**
-   * *Jawaban:* Class adalah cetak biru yang mendefinisikan property dan method, sedangkan object adalah instance yang dibuat dari class itu. Contohnya `class Mahasiswa` adalah class, sedangkan `$mahasiswaA = new Mahasiswa("2024001", "Andi", "Informatika")` adalah object. Dari satu class bisa dibuat banyak object dengan data berbeda.
+1. **Apa perbedaan autentikasi dan otorisasi?**
+   * *Jawaban:* Autentikasi memastikan identitas pengguna, misalnya memeriksa email dan password saat login. Otorisasi menentukan hak akses pengguna setelah identitasnya terbukti, misalnya hanya role `admin` yang boleh membuka `admin/kelola`.
 
-2. **Apa fungsi constructor dan kapan `__construct()` dijalankan?**
-   * *Jawaban:* Constructor dipakai untuk memberi nilai awal pada property saat object dibuat. Method `__construct()` dijalankan otomatis pada saat object dibuat dengan operator `new`.
+2. **Mengapa password tidak boleh disimpan sebagai teks biasa?**
+   * *Jawaban:* Jika database bocor, semua password langsung terbaca dan bisa dipakai di layanan lain karena banyak orang memakai password yang sama. Dengan hash, yang tersimpan hanya representasi satu arah yang tidak bisa dikembalikan ke password asli, seperti terlihat pada kolom `password_hash` yang berawalan `$2y$10$`.
 
-3. **Jelaskan perbedaan `public`, `private`, dan `protected`.**
-   * *Jawaban:* `public` bisa diakses dari dalam maupun luar class. `private` hanya bisa diakses dari class yang mendeklarasikannya. `protected` bisa diakses dari class itu sendiri dan class turunannya. Contohnya property `$conn` pada class `Database` dibuat `protected`, sedangkan property di class `Mahasiswa` dibuat `private`.
+3. **Apa perbedaan `password_hash()` dan `password_verify()`?**
+   * *Jawaban:* `password_hash()` membuat hash dari password (dengan salt acak) untuk disimpan saat registrasi. `password_verify()` membandingkan password yang diketik pengguna dengan hash tersimpan saat login dan mengembalikan `true` atau `false`.
 
-4. **Apa fungsi `$this` di dalam method class?**
-   * *Jawaban:* `$this` adalah referensi ke object yang sedang menjalankan method. Misalnya `$this->nama` berarti property `nama` milik object itu sendiri, bukan milik object lain dari class yang sama.
+4. **Apa fungsi `session_start()` dan mengapa dipanggil sebelum output?**
+   * *Jawaban:* `session_start()` memulai atau melanjutkan session sehingga `$_SESSION` dapat dipakai, dan mengirim cookie session ID ke browser. Cookie dikirim lewat header HTTP, sehingga fungsi ini harus dipanggil sebelum ada output. Jika tidak, muncul error "headers already sent".
 
-5. **Mengapa class library tidak langsung menghasilkan halaman ketika file class dibuka?**
-   * *Jawaban:* File class hanya berisi deklarasi class dan method, bukan perintah yang mencetak tampilan. Class baru bekerja setelah file dimuat dengan `require_once`, object dibuat dengan `new`, dan method-nya dipanggil oleh halaman aplikasi.
+5. **Mengapa `session_regenerate_id(true)` dipanggil setelah login?**
+   * *Jawaban:* Untuk mencegah *session fixation*, yaitu penyerang yang sudah mengetahui session ID sebelum login lalu memakainya setelah korban login. Dengan ID baru setelah login (dan ID lama dihapus), ID yang diketahui penyerang tidak berlaku lagi.
 
-6. **Jelaskan alur penggunaan class Form dari membuat object hingga menampilkan form.**
-   * *Jawaban:* File `Form.php` dimuat dengan `require_once`. Object dibuat dengan `new Form($action, $teksTombol)`. Field ditambahkan satu per satu dengan `addField()`. Terakhir `displayForm()` dipanggil untuk mencetak elemen form HTML.
-     ```php
-     require_once __DIR__ . '/class/Form.php';
-     $form = new Form("hasil.php", "Kirim Data");
-     $form->addField("nama", "Nama Lengkap", "text", [], true);
-     $form->displayForm();
-     ```
+6. **Data apa yang layak disimpan ke session?**
+   * *Jawaban:* Data identitas yang dibutuhkan dan tidak sensitif, yaitu `id`, `nama`, `email`, dan `role`. Password atau `password_hash` tidak boleh disimpan ke session.
 
-7. **Apa tanggung jawab class Database?**
-   * *Jawaban:* Class `Database` mengelola koneksi ke database dan operasi data (membaca, menambah, mengubah, dan menghapus). Pada project ini, operasi tabel `data_barang` dilakukan lewat method seperti `getAllBarang()`, `insertBarang()`, `updateBarang()`, dan `deleteBarang()`.
+7. **Mengapa route dashboard harus diperiksa di sisi server?**
+   * *Jawaban:* Pengguna dapat membuka URL mana pun langsung lewat address bar tanpa melewati menu. Pemeriksaan di server (`Auth::requireLogin()`) memastikan permintaan tanpa session login ditolak, sedangkan pemeriksaan di sisi browser mudah dilewati.
 
-8. **Mengapa konfigurasi koneksi dipisahkan dari class Database?**
-   * *Jawaban:* Agar host, username, password, dan nama database berada di satu file (`config.php`). Konfigurasi jadi mudah disesuaikan tanpa mengubah logika class, dan kredensial lebih mudah dijaga agar tidak ikut terunggah ke repository publik.
+8. **Apa perbedaan menyembunyikan menu dan membatasi akses route?**
+   * *Jawaban:* Menyembunyikan menu hanya mengatur tampilan dan tidak mencegah orang membuka URL-nya secara langsung. Membatasi akses route dilakukan di server (router atau `Auth::requireLogin()` dan `requireRole()`), sehingga akses benar-benar ditolak meskipun URL diketik manual. Menu yang disembunyikan bukan pengganti pemeriksaan di router.
 
-9. **Apa perbedaan module dan template?**
-   * *Jawaban:* Module berisi halaman atau fitur aplikasi, misalnya daftar, tambah, dan ubah barang. Template berisi komponen tampilan yang dipakai bersama oleh banyak halaman, yaitu header, sidebar, dan footer.
+9. **Mengapa role tidak boleh dipilih bebas saat registrasi publik?**
+   * *Jawaban:* Jika pengguna bebas memilih role, siapa pun dapat mendaftar sebagai `admin` dan mendapatkan hak akses penuh (*privilege escalation*). Karena itu role ditetapkan server (`user`), dan akun admin hanya diatur oleh pengelola lewat database.
 
-10. **Apa fungsi `index.php` sebagai front controller?**
-    * *Jawaban:* `index.php` menjadi gerbang utama aplikasi. Semua request masuk lewat file ini, lalu ia membaca path, mencocokkannya dengan rute di whitelist, memuat template, menjalankan file modul yang sesuai, dan menampilkan 404 jika rute tidak terdaftar.
-
-11. **Bagaimana `.htaccess` meneruskan URL ke `index.php`?**
-    * *Jawaban:* Dengan `mod_rewrite`. Dua `RewriteCond` memeriksa bahwa URL bukan file (`!-f`) dan bukan direktori (`!-d`) yang sudah ada. Jika syarat terpenuhi, `RewriteRule ^(.*)$ index.php/$1 [QSA,L]` meneruskan URL ke `index.php` sehingga router dapat membaca path-nya lewat `PATH_INFO`. Misalnya `/user/list` menjadi `index.php/user/list`.
-
-12. **Mengapa router perlu whitelist route?**
-    * *Jawaban:* Whitelist membatasi halaman yang boleh dipanggil. Router hanya memuat file yang sudah didaftarkan, sehingga input URL tidak pernah dipakai langsung untuk membentuk path file. Hal ini mencegah pemanggilan file yang tidak direncanakan.
-
-13. **Apa risiko SQL injection dan bagaimana prepared statement membantu menguranginya?**
-    * *Jawaban:* SQL injection terjadi jika input pengguna disisipkan langsung ke string SQL sehingga bisa mengubah maksud perintah, misalnya membaca atau menghapus data yang tidak seharusnya. Prepared statement memisahkan perintah SQL dari nilainya lewat parameter (`?` dan `bind_param`), sehingga nilai input selalu diproses sebagai data, bukan bagian dari perintah SQL.
-
-14. **Jelaskan alur request browser hingga konten modul ditampilkan.**
+10. **Jelaskan alur login hingga dashboard ditampilkan.**
     * *Jawaban:*
-      1. Browser mengirim request, misalnya `/user/list`.
-      2. Apache menerapkan aturan `.htaccess` dan meneruskannya ke `index.php`.
-      3. `index.php` membaca path, lalu memilih rute dari whitelist.
-      4. Template `header.php` (beserta `sidebar.php`) dimuat.
-      5. File modul dijalankan, dan jika perlu memakai class `Form` atau `Database`.
-      6. Template `footer.php` melengkapi halaman.
-      7. HTML hasilnya dikirim kembali ke browser.
+      1. Pengguna mengisi email dan password lalu mengirim form (POST) ke `auth/login`.
+      2. Server mencari akun dengan `findUserByEmail()` (prepared statement).
+      3. `password_verify()` memeriksa password terhadap `password_hash`.
+      4. Jika cocok, `session_regenerate_id(true)` dipanggil dan data pengguna disimpan ke `$_SESSION["user"]`.
+      5. Server mengalihkan pengguna ke `dashboard/index`.
+      6. Router memeriksa route terlindungi dengan `Auth::requireLogin()`, lalu template dan modul dashboard ditampilkan dengan data dari session.

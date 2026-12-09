@@ -1,5 +1,11 @@
 <nav>
-    <a href="<?= htmlspecialchars(app_url("dashboard"), ENT_QUOTES, "UTF-8") ?>">Dashboard</a>
-    <a href="<?= htmlspecialchars(app_url("user/list"), ENT_QUOTES, "UTF-8") ?>">Data Barang</a>
-    <a href="<?= htmlspecialchars(app_url("user/add"), ENT_QUOTES, "UTF-8") ?>">Tambah Barang</a>
+    <?php if (Auth::check()): ?>
+        <a href="/Lab10Web/dashboard/index">Dashboard</a>
+        <a href="/Lab10Web/artikel/index">Daftar Artikel</a>
+        <a href="/Lab10Web/artikel/tambah">Tambah Artikel</a>
+        <a href="/Lab10Web/auth/logout">Logout</a>
+    <?php else: ?>
+        <a href="/Lab10Web/auth/login">Login</a>
+        <a href="/Lab10Web/auth/register">Registrasi</a>
+    <?php endif; ?>
 </nav>

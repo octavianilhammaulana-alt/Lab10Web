@@ -1,20 +1,15 @@
 <?php
-$id = filter_input(INPUT_POST, "id", FILTER_VALIDATE_INT, ["options" => ["min_range" => 1]]);
-if ($_SERVER["REQUEST_METHOD"] === "POST" && $id !== false && $id !== null) {
-    try {
-        $db = new Database();
-        if ($db->deleteBarang($id)) {
-            $_SESSION["flash"] = "Data barang berhasil dihapus.";
-        } else {
-            $_SESSION["flash"] = "Data barang gagal dihapus.";
-        }
-    } catch (Throwable $e) {
-        error_log($e->getMessage());
-        $_SESSION["flash"] = "Terjadi kesalahan saat menghapus data barang.";
-    }
-} else {
-    $_SESSION["flash"] = "Permintaan hapus tidak valid.";
-}
-header("Location: " . app_url("user/list"));
-exit;
+$user = Auth::user();
 ?>
+<section class="main">
+    <h2>Dashboard</h2>
+    <p>
+        Selamat datang,
+        <?= htmlspecialchars($user["nama"], ENT_QUOTES, "UTF-8") ?>.
+    </p>
+    <p>Email: <?= htmlspecialchars($user["email"], ENT_QUOTES, "UTF-8") ?></p>
+    <p>Role: <?= htmlspecialchars($user["role"], ENT_QUOTES, "UTF-8") ?></p>
+    <a href="/Lab10Web/auth/logout">Logout</a>
+    <p>Aplikasi pengelolaan data barang dari project praktikum sebelumnya yang diintegrasikan dengan class library dan routing Praktikum 10.</p>
+    <p><a href="/lab10_php_oop/tugas_integrasi/user/list">Lihat Data Barang</a></p>
+</section>

@@ -1,0 +1,108 @@
+/* KHUSUS HALAMAN API DEMO */
+
+.api-container {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 10px 0;
+}
+
+.api-container .api-heading {
+    margin-bottom: 25px;
+}
+
+.api-container .api-heading h2 {
+    color: #263b59;
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.api-container .api-heading p {
+    color: #777;
+    font-size: 15px;
+}
+
+.api-container .api-card {
+    background: #fff;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+}
+
+.api-container .api-card h3 {
+    color: #263b59;
+    font-size: 21px;
+    margin: 0 0 22px;
+}
+
+.api-container .api-form-group {
+    margin-bottom: 20px;
+}
+
+.api-container .api-form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 9px;
+    color: #444;
+}
+
+.api-container .api-form-group input,
+.api-container .api-form-group textarea {
+    display: block;
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #d6dce5;
+    border-radius: 7px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+    background: #fafbfc;
+}
+
+.api-container .api-form-group input:focus,
+.api-container .api-form-group textarea:focus {
+    outline: none;
+    border-color: #3478db;
+}
+
+.api-container .api-form-group textarea {
+    resize: vertical;
+}
+
+.api-container .api-button {
+    background: #3478db;
+    color: white;
+    border: none;
+    padding: 13px 22px;
+    border-radius: 7px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.api-container .api-button:hover {
+    background: #245eae;
+}
+
+.api-container #pesan-api {
+    margin-bottom: 0;
+    font-size: 14px;
+}
+
+.api-container #daftar-artikel article {
+    background: #f7f9fc;
+    border: 1px solid #e5eaf1;
+    border-radius: 9px;
+    padding: 18px;
+    margin-bottom: 12px;
+}
+
+.api-container #daftar-artikel article h3 {
+    margin: 0 0 10px;
+    font-size: 19px;
+}
+
+.api-container #daftar-artikel article p {
+    color: #666;
+    margin: 0;
+    line-height: 1.6;
+}

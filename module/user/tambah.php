@@ -1,40 +1,26 @@
 <?php
 $pesan = "";
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $nama = post_string("nama");
+    $judul = post_string("judul");
     $kategori = post_string("kategori");
-    $harga_jual = post_string("harga_jual");
-    $harga_beli = post_string("harga_beli");
-    $stok = post_string("stok");
-    $gambar = null;
+    $status = post_string("status");
+    $tag = post_string("tag");
+    $isi = post_string("isi");
 
     if (
-        $nama === "" || $kategori === "" || !is_numeric($harga_jual) ||
-        !is_numeric($harga_beli) || !is_numeric($stok)
+        $judul === "" || $kategori === "" || $isi === "" ||
+        !in_array($status, ["Draft", "Terbit"], true)
     ) {
-        $pesan = "Semua field wajib diisi dengan nilai harga dan stok berupa angka.";
+        $pesan = "Judul, kategori, status, dan isi wajib diisi dengan benar.";
     } else {
-        if (isset($_FILES["file_gambar"]) && $_FILES["file_gambar"]["error"] === 0) {
-            $filename = time() . "_" . preg_replace(
-                '/[^A-Za-z0-9._-]/',
-                '_',
-                basename($_FILES["file_gambar"]["name"])
-            );
-            $gambarDir = dirname(__DIR__, 2) . "/gambar";
-            if (!is_dir($gambarDir)) {
-                mkdir($gambarDir, 0755, true);
-            }
-            $destination = $gambarDir . "/" . $filename;
-            if (
-                move_uploaded_file($_FILES["file_gambar"]["tmp_name"], $destination)
-            ) $gambar = "gambar/" . $filename;
-        }
         try {
             $db = new Database();
-            if ($db->insertBarang($nama, $kategori, $harga_jual, $harga_beli, $stok, $gambar)) {
+            if ($db->insertArticle($judul, $kategori, $status, $tag, $isi)) {
+                $db->close();
                 header("Location: " . app_url("user/list"));
                 exit;
             }
+            $db->close();
             $pesan = "Data gagal disimpan.";
         } catch (Throwable $e) {
             error_log($e->getMessage());
@@ -42,23 +28,22 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
     }
 }
-$form = new Form(app_url("user/add"), "Simpan Barang");
-$form->addField("nama", "Nama Barang", "text", [], true, post_string("nama"));
+$form = new Form(app_url("user/add"), "Simpan Artikel");
+$form->addField("judul", "Judul Artikel", "text", [], true, post_string("judul"));
+$form->addField("kategori", "Kategori", "text", [], true, post_string("kategori"));
 $form->addField(
-    "kategori",
-    "Kategori",
+    "status",
+    "Status",
     "select",
-    ["Komputer" => "Komputer", "Elektronik" => "Elektronik", "Hand Phone" => "Hand Phone"],
+    ["Draft" => "Draft", "Terbit" => "Terbit"],
     true,
-    post_string("kategori") ?: "Komputer"
+    post_string("status") ?: "Draft"
 );
-$form->addField("harga_jual", "Harga Jual", "text", [], true, post_string("harga_jual"));
-$form->addField("harga_beli", "Harga Beli", "text", [], true, post_string("harga_beli"));
-$form->addField("stok", "Stok", "text", [], true, post_string("stok"));
-$form->addField("file_gambar", "File Gambar", "file");
+$form->addField("tag", "Tag", "text", [], false, post_string("tag"));
+$form->addField("isi", "Isi Artikel", "textarea", [], true, post_string("isi"));
 ?>
 <section class="main">
-    <h2>Tambah Barang</h2>
+    <h2>Tambah Artikel</h2>
     <p><?= htmlspecialchars($pesan, ENT_QUOTES, "UTF-8") ?></p>
     <?php $form->displayForm(); ?>
 </section>

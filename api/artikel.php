@@ -22,7 +22,7 @@ try {
     // =========================
     if ($method === 'GET') {
 
-        $data = $db->getAllArtikel();
+        $data = $db->getAllArticles();
 
         echo json_encode([
             'success' => true,
@@ -108,7 +108,7 @@ try {
             exit;
         }
 
-        if ($db->insertArtikel($judul, $kategori, $status, $tag, $isi)) {
+        if ($db->insertArticle($judul, $kategori, $status, $tag, $isi)) {
 
             http_response_code(201);
 
@@ -155,7 +155,7 @@ try {
         }
 
         // Memastikan artikel tersedia
-        $artikel = $db->getArtikel($id);
+        $artikel = $db->getArticleById($id);
 
         if (!$artikel) {
 
@@ -214,7 +214,7 @@ try {
             exit;
         }
 
-        if ($db->updateArtikel($id, $judul, $kategori, $status, $tag, $isi)) {
+        if ($db->updateArticle($id, $judul, $kategori, $status, $tag, $isi)) {
 
             echo json_encode([
                 'success' => true,
@@ -338,7 +338,7 @@ try {
             exit;
         }
 
-        if ($db->updateArtikel($id, $judul, $kategori, $status, $tag, $isi)) {
+        if ($db->updateArticle($id, $judul, $kategori, $status, $tag, $isi)) {
 
             echo json_encode([
                 'success' => true,
@@ -364,7 +364,7 @@ try {
     // =========================
     if ($method === 'DELETE') {
 
-        if ($db->deleteArtikel($id)) {
+        if ($db->deleteArticle($id)) {
 
             echo json_encode([
                 'success' => true,

@@ -1,834 +1,199 @@
-# LAPORAN PRAKTIKUM 12
-# INTEGRASI API DAN WEB DINAMIS
+# LAPORAN PRAKTIKUM 12# LAPORAN PRAKTIKUM 13
+# TESTING, DEBUGGING, EVALUASI PERFORMA DAN USABILITY
 
 ## Identitas Mahasiswa
 
 | Keterangan | Identitas |
-|---|---|
+| --- | --- |
 | Nama | Octavian Ilham Maulana |
 | NIM | 312510275 |
-| Kelas | I251A |
-
----
-
-## 1. Tujuan Praktikum
-
-Praktikum 12 bertujuan untuk mempelajari integrasi API pada aplikasi web menggunakan REST API, JSON, HTTP Method, serta Fetch API (AJAX).
-
-Tujuan yang ingin dicapai:
-
-1. Memahami konsep API, REST API, endpoint, request, response, dan JSON.
-2. Memahami penggunaan HTTP Method GET, POST, PUT, PATCH, dan DELETE.
-3. Membuat endpoint API menggunakan PHP.
-4. Menghasilkan dan membaca respons JSON.
-5. Menggunakan Fetch API untuk mengambil dan mengirim data.
-6. Mengintegrasikan API dengan database MySQL.
-7. Menerapkan autentikasi dan perlindungan CSRF pada proses perubahan data.
-
-## 2. Alat dan Bahan
-
-1. Visual Studio Code.
-2. XAMPP.
-3. PHP.
-4. MySQL.
-5. Web Browser (Google Chrome).
-6. Project Lab10Web hasil pengembangan praktikum sebelumnya.
-
-## 3. Struktur Folder Project
-
-Project praktikum 12 merupakan pengembangan dari project praktikum sebelumnya. Beberapa file baru ditambahkan untuk mengimplementasikan REST API dan Fetch API.
-
-```text
-lab10_php_oop/
-│
-├── api/
-│   └── artikel.php
-│
-├── assets/
-│   ├── css/
-│   │   ├── api-demo.css
-│   │   └── style.css
-│   │
-│   └── js/
-│       └── artikel-api.js
-│
-├── class/
-│   ├── Auth.php
-│   ├── database.php
-│   ├── Form.php
-│   └── produk.php
-│
-├── config/
-│   └── database.php
-│
-├── module/
-│   ├── artikel/
-│   │   ├── api-demo.php
-│   │   ├── index.php
-│   │   ├── tambah.php
-│   │   └── ubah.php
-│   │
-│   ├── auth/
-│   └── dashboard/
-│
-├── template/
-│
-├── config.php
-├── index.php
-└── README.md
-```
-
-**Keterangan:**
-
-- `api/artikel.php`: Menangani request API untuk data artikel.
-- `assets/js/artikel-api.js`: Menjalankan Fetch API menggunakan JavaScript.
-- `assets/css/api-demo.css`: Mengatur tampilan halaman demo API.
-- `module/artikel/api-demo.php`: Menampilkan halaman integrasi API.
-- `class/database.php`: Mengelola koneksi dan operasi database artikel.
-- `index.php`: Mengatur routing halaman aplikasi.
+| Mata Kuliah | Pemrograman Web |
+| Praktikum | 13 |
+| Materi | Testing, Debugging, Evaluasi Performa, Usability, serta Pagination & Pencarian AJAX |
 
-## 4. Langkah-Langkah Praktikum
+## 1. Deskripsi Praktikum
 
-### Langkah 1. Membuat Endpoint REST API
+Praktikum 13 berfokus pada pemeriksaan kualitas aplikasi web yang telah dikembangkan pada praktikum sebelumnya, yaitu proyek **Lab10Web (`Lab10Web`)** berbasis PHP OOP dan MySQL/MariaDB. Kegiatan meliputi pengujian fungsional (`TC-01` s.d. `TC-10`), *debugging* dan *regression testing*, audit performa halaman menggunakan Chrome DevTools (Network & Lighthouse), evaluasi *usability* melalui skenario tugas pengguna, serta materi tambahan *pagination* dan pencarian data berbasis AJAX menggunakan Fetch API.
 
-Pada langkah pertama, dibuat file `api/artikel.php` sebagai endpoint yang digunakan untuk menghubungkan frontend dengan database.
+Fitur yang diuji meliputi:
+1. Autentikasi dan sesi pengguna (login, logout, dan proteksi halaman).
+2. Pengelolaan data artikel (validasi form, tambah, ubah, dan hapus).
+3. Integrasi REST API (`api/artikel.php`).
+4. *Pagination* dan pencarian *asynchronous* (`api/artikel-list.php`).
 
-Endpoint ini menggunakan PHP dan menghasilkan respons dalam format JSON.
+## 2. Lingkungan Pengujian
 
-**File: `api/artikel.php`**
+| Komponen | Keterangan |
+| --- | --- |
+| Sistem Operasi | Windows |
+| Web Server / PHP | Apache (XAMPP) — PHP |
+| Database | MySQL/MariaDB (`latihan_oop`) |
+| Browser & DevTools | Google Chrome (Konsol, Jaringan, Lighthouse) |
+| URL Pengujian | `http://localhost/Lab10Web/` (*localhost*, tanpa *throttling*) |
+| Akun Uji | Akun uji ber-role `owner` *(data email disensor pada screenshot)* |
 
-```php
-<?php
-session_start();
+## 3. Praktik A & B — Test Case dan Hasil Pengujian Fungsional
 
-require_once __DIR__ . '/../class/Database.php';
+Pengujian fungsional dilakukan terhadap 10 *test case* (`TC-01` s.d. `TC-10`). Pada pengujian awal, `TC-07` dan `TC-08` sempat mengalami kegagalan (*FAIL*) sehingga diperbaiki pada tahap **Praktik C (Debugging)** dan diuji ulang (*regression testing*) hingga seluruhnya berstatus **PASS**.
 
-header('Content-Type: application/json; charset=utf-8');
+| ID | Fitur | Langkah / Data Uji | Hasil yang Diharapkan | Hasil Aktual | Status | Bukti |
+| --- | --- | --- | --- | --- | --- | --- |
+| TC-01 | Login valid | Masukkan email & password akun uji benar pada `/auth/login`. | Pengguna masuk sesuai hak akses. | Berhasil masuk dan diarahkan ke `/dashboard/index` (role `owner`). | **PASS** | `ss/tc1.png` *(email disensor)* |
+| TC-02 | Login tidak valid | Masukkan password salah pada form login. | Login ditolak tanpa membocorkan info sensitif. | Muncul pesan `"Email atau password tidak sesuai."` | **PASS** | `ss/tc2.png` |
+| TC-03 | Akses tanpa sesi | Buka `/dashboard/index` di tab Incognito tanpa login. | Dialihkan ke login / akses ditolak. | Otomatis dialihkan ke `/auth/login`. | **PASS** | `ss/tc3.png` |
+| TC-04 | Logout | Klik logout, lalu tekan tombol Back browser. | Sesi berakhir; halaman terlindungi tidak dapat diakses. | Kembali ke `/auth/login` dan sesi berakhir. | **PASS** | `ss/tc4.png` |
+| TC-05 | Validasi form | Kirim form `/artikel/tambah` dalam keadaan kosong. | Validasi tampil; data tidak disimpan. | Muncul `"Judul dan isi artikel wajib diisi."` | **PASS** | `ss/tc5.png` |
+| TC-06 | Create | Tambah 1 artikel uji valid. | Data tersimpan dan terlihat pada daftar. | Artikel uji `praktikum` tampil pada Daftar Artikel. | **PASS** | `ss/tc6.png` |
+| TC-07 | Update | Ubah judul/isi artikel uji lewat `/artikel/ubah`. | Perubahan tersimpan dan tampil pada daftar. | Judul berubah menjadi `praktikum modul 13` *(setelah perbaikan `ubah.php`)*. | **PASS** | `ss/tc7.png` |
+| TC-08 | Delete | Hapus artikel uji lewat tombol Hapus. | Data terhapus dari daftar. | Muncul `"Artikel berhasil dihapus."` *(setelah `hapus.php` diisi)*. | **PASS** | `ss/tc8.png` |
+| TC-09 | API berhasil | Panggil `GET /Lab10Web/api/artikel.php`. | HTTP `200` dan JSON valid. | Respons JSON valid berisi `success: true` dan `data`. | **PASS** | `ss/tc9.png` *(sensor `csrf_token`)* |
+| TC-10 | API gagal | Panggil `DELETE /api/artikel.php?id=99999` tanpa token CSRF. | Respons error JSON tanpa detail internal. | Ditolak HTTP `403 Forbidden` dengan JSON `{success: false, message: "Token CSRF tidak valid"}`. | **PASS** | `ss/tc10.png` *(crop panel Konsol)* |
 
-// Membuat token CSRF
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(
-        random_bytes(32)
-    );
-}
+### Screenshot Pengujian Fungsional
 
-try {
+*(Pastikan file gambar di folder `ss/` sudah disensor untuk email pribadi pada `tc1.png` dan `csrf_token` pada `tc9.png`/`tc10.png`.)*
 
-    $db = new database();
-    $method = $_SERVER['REQUEST_METHOD'];
+- **TC-01 — Login valid:**
+![ss/tc1.png](ss/tc1.png)
 
-    // METHOD GET
-    if ($method === 'GET') {
+- **TC-02 — Login tidak valid:**
+![ss/tc2.png](ss/tc2.png)
 
-        $data = $db->getAllArticles();
+- **TC-03 — Akses tanpa sesi:**
+![ss/tc3.png](ss/tc3.png)
 
-        echo json_encode([
-            'success' => true,
-            'data' => $data,
-            'csrf_token' => $_SESSION['csrf_token']
-        ], JSON_UNESCAPED_UNICODE);
+- **TC-04 — Logout:**
+![ss/tc4.png](ss/tc4.png)
 
-        exit;
-    }
+- **TC-05 — Validasi form:**
+![ss/tc5.png](ss/tc5.png)
 
-}
-catch (Throwable $e) {
+- **TC-06 — Create:**
+![ss/tc6.png](ss/tc6.png)
 
-    error_log($e->getMessage());
+- **TC-07 — Update:**
+![ss/tc7.png](ss/tc7.png)
 
-    http_response_code(500);
-
-    echo json_encode([
-        'success' => false,
-        'message' => 'Terjadi kesalahan pada server'
-    ]);
-}
-```
-
-**Penjelasan:**
-
-1. `session_start()` digunakan untuk mengaktifkan session.
-2. `Database.php` digunakan untuk mengakses database.
-3. `header()` menentukan format respons JSON.
-4. `GET` digunakan untuk mengambil seluruh data artikel.
-5. `json_encode()` mengubah data PHP menjadi JSON.
-
-
----
-
-### Langkah 2. Membuat Fungsi GET untuk Mengambil Data Artikel
-
-Pada langkah ini, endpoint menggunakan method GET untuk mengambil data artikel dari database MySQL.
-
-**Kode pada `class/database.php`:**
-
-```php
-public function getAllArticles()
-{
-    $result = $this->conn->query(
-        "SELECT * FROM artikel ORDER BY id DESC"
-    );
-
-    return $result->fetch_all(MYSQLI_ASSOC);
-}
-```
-
-**Penjelasan:**
-
-1. Fungsi `getAllArticles()` mengambil seluruh data dari tabel artikel.
-2. Data diurutkan berdasarkan ID secara menurun.
-3. `fetch_all(MYSQLI_ASSOC)` mengembalikan hasil query dalam bentuk array asosiatif.
-4. Data tersebut kemudian dikirimkan oleh endpoint dalam format JSON.
-
-**Pengujian Endpoint:**
-
-Buka alamat berikut melalui browser:
-
-```text
-http://localhost/lab10_php_oop/api/artikel.php
-```
-
-Jika berhasil, browser akan menampilkan data artikel dalam format JSON.
-
-**Screenshot:**
-
-![Hasil GET JSON](ss/ss1.png)
-
----
-
-### Langkah 3. Membuat JavaScript Fetch API
-
-Selanjutnya dibuat file `assets/js/artikel-api.js` untuk mengambil data dari endpoint API dan menampilkannya pada halaman web.
-
-**Kode:**
-
-```javascript
-let csrfToken = '';
-
-const API_URL = '/lab10_php_oop/api/artikel.php';
-
-async function loadArtikel() {
-
-    const container = document.getElementById(
-        'daftar-artikel'
-    );
-
-    container.textContent = 'Memuat data...';
-
-    try {
-
-        const response = await fetch(API_URL);
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-            throw new Error(
-                result.message || 'Gagal mengambil data'
-            );
-        }
-
-        csrfToken = result.csrf_token;
-
-        container.replaceChildren();
-
-        result.data.forEach((artikel) => {
-
-            const item = document.createElement('article');
-
-            const judul = document.createElement('h3');
-            const isi = document.createElement('p');
-
-            judul.textContent = artikel.judul;
-            isi.textContent = artikel.isi;
-
-            item.append(judul, isi);
-
-            container.appendChild(item);
-
-        });
-
-        if (result.data.length === 0) {
-            container.textContent = 'Belum ada artikel.';
-        }
-
-    } catch (error) {
-
-        container.textContent =
-            'Gagal memuat data: ' + error.message;
-
-        console.error(error);
-
-    }
-}
-
-document.addEventListener(
-    'DOMContentLoaded',
-    loadArtikel
-);
-```
-
-**Penjelasan:**
-
-1. `fetch()` digunakan untuk mengambil data dari endpoint.
-2. `response.json()` digunakan untuk membaca respons JSON.
-3. `response.ok` memeriksa keberhasilan respons HTTP.
-4. `forEach()` digunakan untuk menampilkan setiap artikel.
-5. `createElement()` membuat elemen HTML secara dinamis.
-6. `textContent` menampilkan isi artikel sebagai teks.
-7. `DOMContentLoaded` menjalankan fungsi ketika halaman selesai dimuat.
-
----
-
-### Langkah 4. Membuat Halaman Demo API
-
-Pada langkah ini dibuat halaman `module/artikel/api-demo.php` sebagai tampilan frontend untuk melakukan pengelolaan artikel melalui API.
-
-**Kode:**
-
-```html
-<link rel="stylesheet"
-href="/lab10_php_oop/assets/css/api-demo.css">
-
-<div class="api-container">
-
-    <div class="api-heading">
-        <h2>Integrasi API Artikel</h2>
-        <p>Kelola artikel menggunakan REST API dan Fetch</p>
-    </div>
-
-    <div class="api-card">
-
-        <h3>Tambah Artikel</h3>
-
-        <form id="form-artikel">
-
-            <div class="api-form-group">
-                <label for="judul">Judul Artikel</label>
-
-                <input
-                    type="text"
-                    id="judul"
-                    placeholder="Masukkan judul artikel..."
-                    required
-                >
-            </div>
-
-            <div class="api-form-group">
-                <label for="isi">Isi Artikel</label>
-
-                <textarea
-                    id="isi"
-                    rows="5"
-                    placeholder="Tuliskan isi artikel..."
-                    required
-                ></textarea>
-            </div>
-
-            <button type="submit" class="api-button">
-                + Simpan Artikel
-            </button>
-
-            <p id="pesan-api" aria-live="polite"></p>
-
-        </form>
-
-    </div>
-
-    <div class="api-card">
-
-        <h3>Daftar Artikel</h3>
-
-        <div id="daftar-artikel" aria-live="polite">
-            Memuat data...
-        </div>
-
-    </div>
-
-</div>
-
-<script
-src="/lab10_php_oop/assets/js/artikel-api.js"
-defer>
-</script>
-```
-
-**Penjelasan:**
-
-1. Form digunakan untuk memasukkan judul dan isi artikel.
-2. Tombol Simpan Artikel digunakan untuk mengirimkan data.
-3. `pesan-api` digunakan untuk menampilkan informasi proses API.
-4. `daftar-artikel` digunakan untuk menampilkan data artikel.
-5. File JavaScript dipanggil menggunakan tag `script`.
-
-**Screenshot:**
-
-![Hasil Halaman Integrasi API Artikel](ss/ss2.png)
-
----
-
-### Langkah 5. Mengirim Data Menggunakan POST
-
-Method POST digunakan untuk menambahkan artikel baru ke dalam database melalui Fetch API.
-
-**Kode pada `api/artikel.php`:**
-
-```php
-if ($method === 'POST') {
-
-    $input = json_decode(
-        file_get_contents('php://input'),
-        true
-    );
-
-    if (!is_array($input)) {
-        http_response_code(400);
-
-        echo json_encode([
-            'success' => false,
-            'message' => 'Format JSON tidak valid'
-        ]);
-
-        exit;
-    }
-
-    $judul = trim($input['judul'] ?? '');
-    $isi = trim($input['isi'] ?? '');
-
-    if ($judul === '' || $isi === '') {
-
-        http_response_code(400);
-
-        echo json_encode([
-            'success' => false,
-            'message' => 'Judul dan isi wajib diisi'
-        ]);
-
-        exit;
-    }
-
-    if ($db->insertArticle($judul, $isi)) {
-
-        http_response_code(201);
-
-        echo json_encode([
-            'success' => true,
-            'message' => 'Artikel berhasil ditambahkan'
-        ]);
-
-    } else {
-
-        http_response_code(500);
-
-        echo json_encode([
-            'success' => false,
-            'message' => 'Gagal menyimpan artikel'
-        ]);
-    }
-
-    exit;
-}
-```
-
-**Kode Fetch POST pada `artikel-api.js`:**
-
-```javascript
-const response = await fetch(API_URL, {
-
-    method: 'POST',
-
-    headers: {
-        'Content-Type': 'application/json',
-        'X-CSRF-Token': csrfToken
-    },
-
-    body: JSON.stringify(payload)
-
-});
-
-const result = await response.json();
-
-if (!response.ok) {
-    throw new Error(result.message);
-}
-```
-
-**Penjelasan:**
-
-1. POST digunakan untuk menambahkan artikel.
-2. `json_decode()` membaca data JSON yang dikirim browser.
-3. `trim()` menghilangkan spasi di awal dan akhir input.
-4. Validasi memastikan judul dan isi tidak kosong.
-5. `JSON.stringify()` mengubah objek JavaScript menjadi JSON.
-6. Token CSRF dikirim melalui header request.
-7. Status HTTP 201 menunjukkan data berhasil dibuat.
-
----
-
-### Langkah 6. Mengubah Data Menggunakan PUT
-
-Method PUT digunakan untuk memperbarui seluruh data artikel berdasarkan ID.
-
-**Kode pada `artikel-api.js`:**
-
-```javascript
-async function editArtikel(id) {
-
-    const judul = prompt(
-        'Masukkan judul artikel baru:'
-    );
-
-    if (judul === null) return;
-
-    const isi = prompt(
-        'Masukkan isi artikel baru:'
-    );
-
-    if (isi === null) return;
-
-    if (!judul.trim() || !isi.trim()) {
-        alert('Judul dan isi tidak boleh kosong!');
-        return;
-    }
-
-    try {
-
-        const response = await fetch(
-            API_URL + '?id=' + id,
-            {
-                method: 'PUT',
-
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-Token': csrfToken
-                },
-
-                body: JSON.stringify({
-                    judul: judul.trim(),
-                    isi: isi.trim()
-                })
-            }
-        );
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            throw new Error(result.message);
-        }
-
-        alert(result.message);
-
-        await loadArtikel();
-
-    } catch (error) {
-
-        alert(
-            'Gagal mengubah artikel: ' + error.message
-        );
-
-    }
-}
-```
-
-**Penjelasan:**
-
-1. PUT digunakan untuk memperbarui seluruh data artikel.
-2. ID artikel dikirim melalui query string.
-3. Pengguna memasukkan judul dan isi artikel yang baru.
-4. Data dikirim menggunakan JSON.
-5. Setelah berhasil, daftar artikel dimuat kembali.
-
-**Screenshot:**
-
-![Hasil Proses Edit Artikel Menggunakan PUT](ss/ss3.png)
-
----
-
-### Langkah 7. Mengubah Sebagian Data Menggunakan PATCH
-
-Method PATCH digunakan untuk memperbarui sebagian informasi artikel tanpa mengganti seluruh data.
-
-**Kode:**
-
-```javascript
-async function patchArtikel(id) {
-
-    const judul = prompt(
-        'Masukkan judul artikel baru:'
-    );
-
-    if (judul === null) return;
-
-    if (!judul.trim()) {
-        alert('Judul tidak boleh kosong!');
-        return;
-    }
-
-    try {
-
-        const response = await fetch(
-            API_URL + '?id=' + id,
-            {
-                method: 'PATCH',
-
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-Token': csrfToken
-                },
-
-                body: JSON.stringify({
-                    judul: judul.trim()
-                })
-            }
-        );
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            throw new Error(result.message);
-        }
-
-        alert(result.message);
-
-        await loadArtikel();
-
-    } catch (error) {
-
-        alert(
-            'Gagal mengubah artikel: ' + error.message
-        );
-
-    }
-}
-```
-
-**Penjelasan:**
-
-1. PATCH digunakan untuk memperbarui sebagian data.
-2. Pada implementasi ini, pengguna hanya mengubah judul artikel.
-3. Data dikirim dalam bentuk JSON.
-4. Isi artikel yang lama tetap dipertahankan.
-5. Daftar artikel diperbarui setelah proses berhasil.
-
-**Screenshot:**
-
-![Hasil Proses Edit Artikel Menggunakan PUT](ss/ss4.png)
-
----
-
-### Langkah 8. Menghapus Data Menggunakan DELETE
-
-Method DELETE digunakan untuk menghapus artikel berdasarkan ID.
-
-**Kode:**
-
-```javascript
-async function hapusArtikel(id) {
-
-    const konfirmasi = confirm(
-        'Apakah kamu yakin ingin menghapus artikel ini?'
-    );
-
-    if (!konfirmasi) return;
-
-    try {
-
-        const response = await fetch(
-            API_URL + '?id=' + id,
-            {
-                method: 'DELETE',
-
-                headers: {
-                    'X-CSRF-Token': csrfToken
-                }
-            }
-        );
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            throw new Error(result.message);
-        }
-
-        alert(result.message);
-
-        await loadArtikel();
-
-    } catch (error) {
-
-        alert(
-            'Gagal menghapus artikel: ' + error.message
-        );
-
-    }
-}
-```
-
-**Penjelasan:**
-
-1. DELETE digunakan untuk menghapus data artikel.
-2. ID artikel dikirim melalui query string.
-3. Konfirmasi digunakan sebelum proses penghapusan.
-4. Token CSRF dikirim melalui header.
-5. Jika berhasil, daftar artikel dimuat kembali.
-
-**Screenshot:**
-
-![Hasil Proses Hapus Artikel Menggunakan DELETE](ss/ss5.png)
-
----
-
-### Langkah 9. Menerapkan Keamanan API
-
-Pada praktikum ini diterapkan beberapa mekanisme keamanan untuk melindungi data dan endpoint API.
-
-**1. Autentikasi**
-
-```php
-if (!isset($_SESSION['user'])) {
-
-    http_response_code(401);
-
-    echo json_encode([
-        'success' => false,
-        'message' => 'Silakan login terlebih dahulu'
-    ]);
-
-    exit;
-}
-```
-
-Kode tersebut memastikan bahwa pengguna harus login sebelum melakukan perubahan data melalui API.
-
-**2. Validasi CSRF**
-
-```php
-$csrf = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
-
-if (!hash_equals($_SESSION['csrf_token'], $csrf)) {
-
-    http_response_code(403);
-
-    echo json_encode([
-        'success' => false,
-        'message' => 'Token CSRF tidak valid'
-    ]);
-
-    exit;
-}
-```
-
-Kode tersebut memeriksa token CSRF yang dikirim melalui request untuk melindungi operasi perubahan data.
-
-**3. Prepared Statement**
-
-Operasi database pada class Database menggunakan prepared statement untuk proses penambahan, perubahan, dan penghapusan artikel.
-
----
-
-## 5. Pengujian Praktikum
-
-Pengujian dilakukan untuk memastikan setiap HTTP Method dapat berjalan sesuai fungsinya.
-
-| No. | Pengujian | Hasil yang Diharapkan |
-|---|---|---|
-| 1 | GET artikel | Data artikel ditampilkan dalam JSON |
-| 2 | POST artikel | Artikel berhasil ditambahkan |
-| 3 | PUT artikel | Seluruh data artikel diperbarui |
-| 4 | PATCH artikel | Sebagian data artikel diperbarui |
-| 5 | DELETE artikel | Artikel berhasil dihapus |
-| 6 | Input kosong | Sistem menolak data |
-| 7 | Pengguna belum login | Request ditolak dengan status 401 |
-| 8 | Token CSRF tidak valid | Request ditolak dengan status 403 |
-| 9 | ID tidak valid | Sistem memberikan pesan kesalahan |
-
-### Pengujian melalui Browser
-
-Endpoint API yang digunakan:
-
-```text
-http://localhost/lab10_php_oop/api/artikel.php
-```
-
-Halaman demo API:
-
-```text
-http://localhost/lab10_php_oop/index.php/artikel/api-demo
-```
-
-### Pengujian melalui Developer Tools
-
-Pengujian juga dapat dilakukan menggunakan fitur Network pada Google Chrome.
-
-Langkah-langkah:
-
-1. Buka halaman demo API.
-2. Tekan tombol F12.
-3. Pilih tab Network.
-4. Tambahkan atau ubah artikel.
-5. Perhatikan request yang dikirim.
-6. Periksa method, status HTTP, payload, dan response.
-
-**Screenshot:**
-
-![Hasil Pengujian pada Network Tab](ss/ss6.png)
-
----
-
-## 6. Hasil Praktikum
-
-Berdasarkan praktikum yang telah dikerjakan, project berhasil dikembangkan dengan menambahkan fitur integrasi REST API dan Fetch API.
-
-Beberapa hasil yang diperoleh:
-
-1. Endpoint API berhasil dibuat menggunakan PHP.
-2. Data artikel dapat diambil menggunakan method GET.
-3. Data artikel dapat ditambahkan menggunakan method POST.
-4. Data artikel dapat diperbarui menggunakan method PUT dan PATCH.
-5. Data artikel dapat dihapus menggunakan method DELETE.
-6. Fetch API dapat mengirim dan menerima data tanpa memuat ulang seluruh halaman.
-7. Respons API menggunakan format JSON.
-8. Sistem menerapkan autentikasi dan validasi token CSRF untuk operasi perubahan data.
-
-## 7. Kesimpulan
-
-Berdasarkan Praktikum 12 yang telah dilaksanakan, dapat disimpulkan bahwa REST API dan Fetch API dapat digunakan untuk mengintegrasikan frontend dengan backend sehingga pertukaran data dapat dilakukan secara dinamis tanpa harus memuat ulang seluruh halaman. Penggunaan HTTP Method GET, POST, PUT, PATCH, dan DELETE memungkinkan pengelolaan data artikel dilakukan secara lebih terstruktur.
-
-Selain itu, penggunaan JSON mempermudah proses pertukaran data antara JavaScript dan PHP. Penerapan autentikasi, validasi input, prepared statement, serta perlindungan CSRF juga menjadi bagian penting dalam menjaga keamanan aplikasi web.
-
-Dengan praktikum ini, mahasiswa dapat memahami bagaimana membangun aplikasi web dinamis yang mengintegrasikan PHP, MySQL, REST API, dan JavaScript Fetch API.
-
----
-
-## 8. Pertanyaan Pemahaman
-1. Apa perbedaan API dan REST API?
-• API (Application Programming Interface): Konsep umum berupa sekumpulan aturan, protokol, atau antarmuka yang memungkinkan dua aplikasi perangkat lunak berbeda untuk saling berkomunikasi dan bertukar data.
-• REST API (Representational State Transfer API): Salah satu jenis implementasi API berbasis web yang mengikuti gaya arsitektur REST. REST API menggunakan protokol HTTP standar (seperti GET, POST, PUT, DELETE), bersifat stateless (server tidak menyimpan status sesi klien di antara permintaan), dan umumnya bertukar data menggunakan format JSON atau XML.
-2. Apa fungsi endpoint?
-Endpoint adalah alamat URL spesifik (misalnya https://contoh.com) yang menjadi titik temu atau tujuan akhir bagi klien untuk mengakses sumber daya (resource) maupun menjalankan operasi tertentu di server.
-3. Jelaskan perbedaan GET, POST, PUT/PATCH, dan DELETE.
-• GET: Mengambil atau membaca data dari server tanpa mengubah isi data tersebut.
-• POST: Mengirim data baru ke server untuk membuat resource baru.
-• PUT: Memperbarui seluruh bagian dari data yang sudah ada di server (mengganti data lama secara keseluruhan).
-• PATCH: Memperbarui sebagian kecil atau kolom tertentu saja dari data yang sudah ada di server.
-• DELETE: Menghapus data atau resource tertentu dari server.
-4. Mengapa API sering menggunakan JSON?
-• Ringan dan Cepat: Ukuran teks JSON lebih ringkas dibandingkan XML sehingga mempercepat proses pengiriman data melalui jaringan.
-• Mudah Dibaca: Strukturnya berupa pasangan key-value yang rapi sehingga mudah dipahami oleh manusia maupun mesin.
-• Dukungan Luas: Didukung secara bawaan (native) oleh JavaScript dan memiliki pustaka pengurai (parser) yang mudah digunakan hampir di semua bahasa pemrograman modern.
-5. Apa perbedaan request body JSON dengan form-urlencoded?
-• JSON (application/json): Data dikirim sebagai teks berstruktur objek JavaScript (contoh: {"nama": "Budi", "hobi": ["coding", "baca"]}). Format ini sangat baik untuk mengirim data kompleks, bersarang (nested), maupun tipe data beragam (angka, boolean, array).
-• form-urlencoded (application/x-www-form-urlencoded): Data dikirim dalam satu baris string panjang dengan format pasangan kunci-nilai yang dipisahkan tanda & serta karakter khusus yang dikodekan (contoh: nama=Budi&usia=20). Format ini merupakan standar bawaan formulir HTML sederhana dan kurang cocok untuk struktur data bertingkat.
-6. Mengapa response.ok perlu diperiksa sebelum memproses Fetch?
-Pada JavaScript, fungsi fetch() tidak otomatis melempar error (reject) ketika server mengembalikan status error HTTP seperti 404 Not Found atau 500 Internal Server Error (Fetch hanya gagal jika koneksi jaringan terputus). Memeriksa response.ok (yang bernilai true jika status kode berada di rentang 200–299) memastikan aplikasi hanya memproses data ketika permintaan benar-benar berhasil dan mencegah aplikasi crash saat mencoba mengurai halaman error sebagai JSON.
-7. Apa fungsi JSON.stringify() dan response.json()?
-• JSON.stringify(): Mengubah objek atau nilai dalam JavaScript menjadi string berformat JSON. Biasanya digunakan untuk menyiapkan data sebelum dikirim di dalam body permintaan HTTP (seperti pada metode POST atau PUT).
-• response.json(): Membaca aliran respons dari fetch() dan menguraikan (parse) teks JSON dari server kembali menjadi objek JavaScript agar dapat diolah di dalam kode.
-8. Mengapa POST harus divalidasi di server?
-Validasi di sisi klien (browser) sangat mudah dilewati atau dimanipulasi oleh pengguna melalui Developer Tools, ekstensi browser, atau pengiriman permintaan langsung menggunakan aplikasi seperti Postman dan cURL. Validasi di sisi server menjadi benteng keamanan utama untuk mencegah masuknya data korup, tidak sesuai format, maupun serangan keamanan seperti SQL Injection dan Cross-Site Scripting (XSS).
-9. Mengapa API berbasis session cookie perlu mempertimbangkan CSRF?
-Browser secara otomatis menyertakan session cookie yang tersimpan setiap kali ada permintaan yang mengarah ke domain terkait. Dalam serangan CSRF (Cross-Site Request Forgery), situs berbahaya dapat diam-diam memicu browser korban untuk mengirim permintaan palsu (misalnya transfer dana atau ganti kata sandi) ke server API menggunakan sesi korban yang sedang aktif. Oleh karena itu, diperlukan perlindungan tambahan seperti token CSRF atau pengaturan atribut cookie SameSite.
-10. Apa perbedaan status 401, 403, 404, dan 500?
-• 401 (Unauthorized): Klien belum terautentikasi (belum login atau token/kredensial tidak valid) sehingga akses ditolak.
-• 403 (Forbidden): Klien sudah terautentikasi (server tahu siapa penggunanya), tetapi akun tersebut tidak memiliki hak akses atau izin untuk membuka halaman/data yang diminta.
-• 404 (Not Found): Sumber daya (resource) atau alamat endpoint yang diminta tidak ditemukan di server.
-• 500 (Internal Server Error): Terjadi kesalahan tak terduga di sisi server (misalnya bug pada kode backend atau kegagalan koneksi database) saat memproses permintaan klien.
+- **TC-08 — Delete:**
+![ss/tc8.png](ss/tc8.png)
+
+- **TC-09 — API berhasil:**
+![ss/tc9.png](ss/tc9.png)
+
+- **TC-10 — API gagal:**
+![ss/tc10.png](ss/tc10.png)
+
+## 4. Praktik C — Debugging dan Verifikasi (Regression Testing)
+
+Proses *debugging* dilakukan dengan tahapan: **Reproduksi → Isolasi → Inspeksi → Hipotesis → Perbaikan minimal → Verifikasi**. Pemeriksaan tab **Konsol** pada `/artikel/index` juga memastikan tidak terdapat error JavaScript (`Tidak ada masalah`).
+
+| Aspek | Temuan 1 (`TC-07` — Ubah Artikel) | Temuan 2 (`TC-08` — Hapus Artikel) |
+| --- | --- | --- |
+| Gejala | Setelah klik *Update Artikel*, muncul `"Artikel berhasil diubah."`, tetapi artikel hilang dari `/artikel/index`. | Saat klik tombol *Hapus*, artikel tidak terhapus dan halaman kosong. |
+| Isolasi & Inspeksi | Pemeriksaan file `module/artikel/ubah.php` di editor kode. | Pemeriksaan file `module/artikel/hapus.php` di editor kode. |
+| Penyebab | Potongan kode `hapus.php` beserta teks markdown ikut tertempel di bagian bawah `ubah.php`, sehingga request `POST` dengan `id` langsung menjalankan `deleteArticle($id)`. \vert{} File `module/artikel/hapus.php` masih kosong (0 byte). \vert{} \vert{} Perbaikan \vert{} Menghapus kode hapus & teks markdown dari bawah `ubah.php`, menghapus baris kosong sebelum `<?php`, serta menyesuaikan huruf besar/kecil `require_once` di `index.php`. \vert{} Memindahkan logika hapus artikel (`deleteArticle($id)`) ke `module/artikel/hapus.php`. |
+| Regression Test | `TC-07` diuji ulang dan berhasil (`PASS` — data tetap ada dengan judul `praktikum modul 13`). | `TC-08` diuji ulang dan berhasil (`PASS` — muncul `"Artikel berhasil dihapus."`). |
+
+## 5. Praktik D — Audit Performa Halaman
+
+Audit performa dilakukan menggunakan **Chrome DevTools** tab **Jaringan** (filter `Semua`, `Nonaktifkan cache` aktif) dan tab **Lighthouse** kategori *Performance* pada kondisi *localhost* tanpa *throttling* (Google Translate dinonaktifkan).
+
+| Indikator | Halaman 1 (`/auth/login`) | Halaman 2 (`/artikel/index`) | Catatan |
+| --- | --- | --- | --- |
+| Jumlah request | 3 permintaan | 4 permintaan | `Simpan log` aktif saat perekaman |
+| Transferred size | 34,1 kB (33,5 kB resource) | 73,1 kB (71,7 kB resource) | `/artikel/index` tercatat 2× reload (≈36,5 kB/muat) |
+| Resource paling besar | `favicon.ico` (31,2 kB) | `favicon.ico` (31,2 kB) | Lebih besar dari dokumen HTML |
+| Request paling lambat | `login` (36 md) | `index` (57 md) | Lingkungan lokal tanpa *throttling* |
+| Skor Performance Lighthouse | **100** | **100** | Aksesibilitas: 85 / 88 • Praktik Terbaik: 100 • SEO: 90 |
+| Temuan utama | Dokumen ringan (2,9 kB); `favicon.ico` paling besar. | Dokumen 5,3 kB; tanpa *pagination* beban akan naik saat data bertambah. | Skor Aksesibilitas & SEO masih dapat ditingkatkan |
+
+### Perbandingan Sebelum–Sesudah Optimasi
+
+| Indikator (`/artikel/index`) | Sebelum Optimasi | Sesudah Optimasi | Perubahan |
+| --- | --- | --- | --- |
+| Optimasi yang diterapkan | Menampilkan seluruh data artikel | *Pagination* (`LIMIT 10`) / kompres `favicon.ico` | *(isi setelah uji ulang)* |
+| Jumlah request / ukuran transfer | 4 permintaan / 73,1 kB (≈36,5 kB/muat) | *(isi setelah uji ulang)* | *(selisih)* |
+| Skor Performance Lighthouse | 100 | *(isi setelah uji ulang)* | *(selisih)* |
+
+## 6. Praktik E — Evaluasi Usability
+
+Evaluasi dilakukan kepada **3 responden** berkode (`R1`, `R2`, `R3`) menggunakan 5 skenario tugas tanpa diarahkan langkah demi langkah:
+- `U-01`: Masuk ke aplikasi menggunakan akun yang diberikan.
+- `U-02`: Temukan menu untuk melihat daftar data.
+- `U-03`: Tambahkan satu data contoh melalui form.
+- `U-04`: Ubah data yang baru dibuat.
+- `U-05`: Keluar dari aplikasi (*logout*).
+
+### 6.1 Tabel Observasi Tugas
+
+| Responden | Tugas | Berhasil? (Ya/Tidak) | Waktu (detik) | Kesalahan / Komentar |
+| --- | --- | --- | --- | --- |
+| R1 | U-01 s.d. U-05 | | | |
+| R2 | U-01 s.d. U-05 | | | |
+| R3 | U-01 s.d. U-05 | | | |
+
+### 6.2 Kuesioner Persepsi Sederhana (Skala 1–5)
+
+Keterangan: `1` = sangat tidak setuju hingga `5` = sangat setuju. Kuesioner ini merupakan evaluasi kelas sederhana (jumlah responden = 3), bukan pengukuran SUS standar, dan hasilnya tidak mewakili seluruh populasi pengguna.
+
+| No | Pernyataan | R1 | R2 | R3 | Rata-rata |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Saya dapat memahami struktur navigasi aplikasi. | | | | |
+| 2 | Label menu dan tombol mudah dipahami. | | | | |
+| 3 | Formulir mudah diisi dan memberikan umpan balik yang jelas. | | | | |
+| 4 | Saya dapat menyelesaikan tugas tanpa banyak bantuan. | | | | |
+| 5 | Tampilan aplikasi konsisten pada halaman yang saya gunakan. | | | | |
+| 6 | Saya merasa nyaman menggunakan aplikasi ini. | | | | |
+| | **Rata-rata Keseluruhan** | | | | |
+
+## 7. Analisis Prioritas dan Rekomendasi
+
+| No | Temuan | Dampak bagi Pengguna | Prioritas | Rekomendasi / Perbaikan |
+| --- | --- | --- | --- | --- |
+| 1 | Bug tempelan kode hapus di `module/artikel/ubah.php` & `module/artikel/hapus.php` kosong (0 byte). | Data hilang setelah diubah; fitur hapus tidak berjalan. | **Tinggi** | Pisahkan logika hapus ke `hapus.php`, bersihkan `ubah.php`, dan lakukan *regression test* *(selesai)*. |
+| 2 | Kapitalisasi `require_once` di `index.php` berbeda dengan nama file asli & ada baris kosong sebelum `<?php`. | Berisiko error di server Linux dan merusak respons JSON/header. | **Sedang** | Samakan penulisan nama file dan hapus baris kosong di baris 1 *(selesai sebagian)*. |
+| 3 | `favicon.ico` 31,2 kB; skor Aksesibilitas Lighthouse 85/88 dan SEO 90. | Ukuran muat lebih besar dan aksesibilitas form belum optimal. | **Sedang** | Kompres `favicon.ico`, rapikan label/kontras form, dan tambahkan `<meta name="description">`. |
+| 4 | Daftar artikel belum memakai *pagination* & pencarian AJAX. | Halaman melambat ketika jumlah data bertambah banyak. | **Sedang** | Terapkan `LIMIT/OFFSET` server-side dan pencarian AJAX dengan *debounce*. |
+| 5 | File `module/barang/delete.php` masih kosong (0 byte). | Fitur hapus pada modul barang belum berjalan. | **Rendah** | Implementasikan logika hapus pada `module/barang/delete.php`. |
+
+## 8. Materi Tambahan — Pagination dan Pencarian Data Berbasis AJAX
+
+### 8.1 File yang Ditambahkan / Disesuaikan
+1. `class/database.php` — menambahkan method `countArticlesByKeyword()` dan `getArticlesPaginated()` menggunakan *prepared statement*.
+2. `api/artikel-list.php` — endpoint JSON berisi `success`, `data`, dan `pagination`.
+3. `module/artikel/index.php` — menyediakan elemen pencarian (`#keyword`), status (`#status`), wadah daftar (`#article-list`), dan navigasi (`#pagination`).
+4. `assets/js/artikel-list.js` — permintaan data menggunakan Fetch API, `textContent` (aman XSS), *debounce* `350 ms`, dan reset ke halaman 1 saat kata kunci berubah.
+
+### 8.2 Cara Kerja `LIMIT/OFFSET`, Fetch API, dan Debounce
+- **`LIMIT` dan `OFFSET`**: Membatasi jumlah baris yang dikirim server (`LIMIT 10`). Nilai `OFFSET` dihitung `(page - 1) × perPage` sehingga halaman 1 mulai dari baris ke-0 dan halaman 2 mulai dari baris ke-10.
+- **`Fetch API`**: Mengambil data JSON dari `api/artikel-list.php` secara *asynchronous* di latar belakang tanpa *reload* penuh halaman.
+- **`Debounce`**: Menunda pengiriman request pencarian selama `350 ms` setelah pengguna berhenti mengetik (`clearTimeout` + `setTimeout`) agar server tidak menerima request berlebihan.
+
+### 8.3 Tabel Pengujian Fitur (`AJ-01` s.d. `AJ-08`)
+
+| ID | Skenario | Langkah | Hasil yang Diharapkan | Status | Bukti |
+| --- | --- | --- | --- | --- | --- |
+| AJ-01 | Halaman pertama | Buka halaman daftar artikel. | Maksimal 10 data tampil dan info halaman benar. | | |
+| AJ-02 | Halaman berikutnya | Klik tombol **Berikutnya**. | Berpindah halaman tanpa reload penuh. | | |
+| AJ-03 | Halaman sebelumnya | Klik tombol **Sebelumnya**. | Kembali ke halaman sebelumnya. | | |
+| AJ-04 | Pencarian cocok | Ketik kata yang terdapat pada judul. | Hanya data yang cocok ditampilkan. | | |
+| AJ-05 | Pencarian tidak cocok | Ketik kata acak yang tidak ada. | Pesan `"Data tidak ditemukan."` tampil. | | |
+| AJ-06 | Pencarian di halaman akhir | Pindah ke halaman akhir lalu ubah kata kunci. | Hasil pencarian dimulai dari halaman 1. | | |
+| AJ-07 | Input kosong | Hapus kata kunci. | Seluruh data tampil kembali dengan *pagination*. | | |
+| AJ-08 | Request gagal | Uji endpoint saat server mati / URL salah. | Pesan `"Data gagal dimuat."` tampil dan aplikasi tidak *crash*. | | |
+
+## 9. Pertanyaan Refleksi
+
+1. **Perbedaan pengujian fungsional dan nonfungsional:** Pengujian fungsional memeriksa kesesuaian fitur terhadap kebutuhan (login, logout, validasi form, CRUD artikel, API). Pengujian nonfungsional memeriksa karakteristik kualitas seperti performa, keamanan dasar (sesi & CSRF), dan *usability*.
+2. **Alasan *test case* memiliki hasil diharapkan dan hasil aktual:** Sebagai tolok ukur objektif untuk menentukan status `PASS` atau `FAIL` dan mempermudah pelacakan ketidaksesuaian.
+3. **Cara membedakan masalah *frontend*, *backend*, *database*, dan API:** Tab **Konsol** untuk error JavaScript/DOM (*frontend*), tab **Jaringan** untuk status HTTP & JSON (*API*), serta log PHP/MySQL untuk kesalahan server (*backend*) atau query (*database*).
+4. **Alasan detail error tidak ditampilkan di produksi:** Untuk mencegah kebocoran struktur folder, query SQL, versi PHP, atau kredensial kepada pengguna.
+5. **Indikator performa paling relevan:** Jumlah request, ukuran transfer (*transferred size*), durasi request paling lambat, dan skor *Performance* Lighthouse.
+6. **Temuan *usability* dan perbaikan:** *(Lengkapi berdasarkan catatan komentar responden `R1–R3` pada Praktik E.)*
+7. **Alasan pengujian ulang diperlukan setelah perbaikan kode:** Memastikan bug benar-benar selesai dan perubahan tidak merusak fitur lain yang sebelumnya sudah berjalan.
+
+## 10. Kesimpulan
+
+Seluruh 10 *test case* fungsional (`TC-01` s.d. `TC-10`) pada aplikasi **Lab10Web (`lab10_php_oop`)** berhasil berstatus **PASS** setelah perbaikan bug pada `module/artikel/ubah.php` dan `module/artikel/hapus.php`. Audit performa pada *localhost* mencatat skor **Performance Lighthouse 100** pada halaman `/auth/login` dan `/artikel/index`, dengan peluang peningkatan pada kompresi `favicon.ico` (31,2 kB), skor Aksesibilitas (85/88), SEO (90), serta penerapan *pagination* dan pencarian berbasis AJAX.
+
+**Pemrograman Web – Praktikum 13**

@@ -1,96 +1,73 @@
 <?php
 $pesan = "";
-$id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT, ["options" => ["min_range" => 1]]);
-$data = null;
+$id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT, [
+    "options" => ["min_range" => 1]
+]);
+$artikel = null;
+
 if ($id !== false && $id !== null) {
     try {
         $db = new Database();
-        $data = $db->getBarang($id);
+        $artikel = $db->getArticleById($id);
+
+        if ($artikel && $_SERVER["REQUEST_METHOD"] === "POST") {
+            $judul = post_string("judul");
+            $kategori = post_string("kategori");
+            $status = post_string("status");
+            $tag = post_string("tag");
+            $isi = post_string("isi");
+
+            if (
+                $judul === "" || $kategori === "" || $isi === "" ||
+                !in_array($status, ["Draft", "Terbit"], true)
+            ) {
+                $pesan = "Judul, kategori, status, dan isi wajib diisi dengan benar.";
+            } elseif ($db->updateArticle($id, $judul, $kategori, $status, $tag, $isi)) {
+                $artikel = $db->getArticleById($id);
+                $pesan = "Artikel berhasil diubah.";
+            } else {
+                $pesan = "Artikel gagal diubah.";
+            }
+        }
+
+        $db->close();
     } catch (Throwable $e) {
         error_log($e->getMessage());
-        $pesan = "Data tidak dapat dibaca. Periksa koneksi database.";
+        $pesan = "Artikel tidak dapat dibaca. Periksa koneksi database.";
     }
 } else {
-    $pesan = "ID barang tidak valid.";
+    $pesan = "ID artikel tidak valid.";
 }
-if (!$data) {
-    echo "<h2>Data barang tidak ditemukan.</h2>";
+
+if (!$artikel) {
+    echo "<h2>Artikel tidak ditemukan.</h2>";
     if ($pesan !== "") {
         echo '<p>' . htmlspecialchars($pesan, ENT_QUOTES, "UTF-8") . '</p>';
     }
 } else {
-    if ($_SERVER["REQUEST_METHOD"] === "POST") {
-        $nama = post_string("nama");
-        $kategori = post_string("kategori");
-        $harga_jual = post_string("harga_jual");
-        $harga_beli = post_string("harga_beli");
-        $stok = post_string("stok");
-        $gambar = null;
-        if (
-            $nama === "" || $kategori === "" || !is_numeric($harga_jual) ||
-            !is_numeric($harga_beli) || !is_numeric($stok)
-        ) {
-            $pesan = "Semua field wajib diisi dengan nilai harga dan stok berupa angka.";
-        } else {
-            if (isset($_FILES["file_gambar"]) && $_FILES["file_gambar"]["error"] === 0) {
-                $filename = time() . "_" . preg_replace(
-                    '/[^A-Za-z0-9._-]/',
-                    '_',
-                    basename($_FILES["file_gambar"]["name"])
-                );
-                $gambarDir = dirname(__DIR__, 2) . "/gambar";
-                if (!is_dir($gambarDir)) {
-                    mkdir($gambarDir, 0755, true);
-                }
-                $destination = $gambarDir . "/" . $filename;
-                if (
-                    move_uploaded_file($_FILES["file_gambar"]["tmp_name"], $destination)
-                ) $gambar = "gambar/" . $filename;
-            }
-            if ($db->updateBarang($id, $nama, $kategori, $harga_jual, $harga_beli, $stok, $gambar)) {
-                header("Location: " . app_url("user/list"));
-                exit;
-            }
-            $pesan = "Data gagal diperbarui.";
-        }
-        $data["nama"] = $nama;
-        $data["kategori"] = $kategori;
-        $data["harga_jual"] = $harga_jual;
-        $data["harga_beli"] = $harga_beli;
-        $data["stok"] = $stok;
-    }
     $form = new Form(
         app_url("user/edit") . "?id=" . urlencode($id),
         "Simpan Perubahan"
     );
-    $form->addField("nama", "Nama Barang", "text", [], true, $data["nama"]);
+    $form->addField("judul", "Judul Artikel", "text", [], true, $artikel["judul"]);
+    $form->addField("kategori", "Kategori", "text", [], true, $artikel["kategori"]);
     $form->addField(
-        "kategori",
-        "Kategori",
+        "status",
+        "Status",
         "select",
-        ["Komputer" => "Komputer", "Elektronik" => "Elektronik", "Hand Phone" => "Hand Phone"],
+        ["Draft" => "Draft", "Terbit" => "Terbit"],
         true,
-        $data["kategori"]
+        $artikel["status"]
     );
-    $form->addField("harga_jual", "Harga Jual", "text", [], true, $data["harga_jual"]);
-    $form->addField("harga_beli", "Harga Beli", "text", [], true, $data["harga_beli"]);
-    $form->addField("stok", "Stok", "text", [], true, $data["stok"]);
-    $form->addField("file_gambar", "File Gambar", "file");
-    ?>
-    <section class="main">
-        <h2>Ubah Barang</h2>
-        <p><?= htmlspecialchars($pesan, ENT_QUOTES, "UTF-8") ?></p>
-        <?php if (!empty($data["gambar"])): ?>
-            <p>
-                Gambar saat ini:
-                <img
-                    src="<?= htmlspecialchars(app_url($data["gambar"]), ENT_QUOTES, "UTF-8") ?>"
-                    alt="Gambar barang"
-                >
-            </p>
-        <?php endif; ?>
-        <?php $form->displayForm(); ?>
-    </section>
-    <?php
+    $form->addField("tag", "Tag", "text", [], false, $artikel["tag"]);
+    $form->addField("isi", "Isi Artikel", "textarea", [], true, $artikel["isi"]);
+?>
+<section class="main">
+    <h2>Ubah Artikel</h2>
+    <p><?= htmlspecialchars($pesan, ENT_QUOTES, "UTF-8") ?></p>
+    <?php $form->displayForm(); ?>
+    <p><a href="<?= htmlspecialchars(app_url("user/list"), ENT_QUOTES, "UTF-8") ?>">Kembali ke daftar artikel</a></p>
+</section>
+<?php
 }
 ?>

@@ -1,8 +1,8 @@
 <nav>
     <?php if (Auth::check()): ?>
         <a href="<?= htmlspecialchars(app_url("dashboard/index"), ENT_QUOTES, "UTF-8") ?>">Dashboard</a>
-        <a href="<?= htmlspecialchars(app_url("user/list"), ENT_QUOTES, "UTF-8") ?>">Daftar Barang</a>
-        <a href="<?= htmlspecialchars(app_url("user/add"), ENT_QUOTES, "UTF-8") ?>">Tambah Barang</a>
+        <a href="<?= htmlspecialchars(app_url("user/list"), ENT_QUOTES, "UTF-8") ?>">Daftar Artikel</a>
+        <a href="<?= htmlspecialchars(app_url("user/add"), ENT_QUOTES, "UTF-8") ?>">Tambah Artikel</a>
         <?php if (($_SESSION["user"]["role"] ?? "") === "admin"): ?>
             <a href="<?= htmlspecialchars(app_url("admin/kelola"), ENT_QUOTES, "UTF-8") ?>">Kelola Admin</a>
         <?php endif; ?>

@@ -23,7 +23,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $pesan = "Email sudah terdaftar.";
             } else {
                 $hash = password_hash($password, PASSWORD_DEFAULT);
-                $pesan = $db->register_user($nama, $email, $hash)
+                $pesan = $db->registerUser($nama, $email, $hash)
                     ? "Registrasi berhasil. Silakan login."
                     : "Registrasi gagal.";
             }
